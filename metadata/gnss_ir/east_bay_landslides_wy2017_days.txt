@@ -1,0 +1,13 @@
+# GNSS-IR screening days for the Thomas et al. (2019) study period (water year 2017): the 15th of each month, UTC dates.
+2016-10-15
+2016-11-15
+2016-12-15
+2017-01-15
+2017-02-15
+2017-03-15
+2017-04-15
+2017-05-15
+2017-06-15
+2017-07-15
+2017-08-15
+2017-09-15

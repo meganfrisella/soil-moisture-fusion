@@ -1,0 +1,233 @@
+{
+ "description": "Current GNSS sites within 5 km of the ten Thomas et al. (2019) East Bay Hills focus catchments.",
+ "selection_rule": "sites.csv rows with sensor gnss and status current (record within 365 days of the as-of date, or NCN \"Operational\")",
+ "networks_rule": "NCN if NOAA NCN lists the site; NOTA if EarthScope networks include NOTA Core/Affiliated; SOPAC for every site (anonymous RINEX 2 fallback)",
+ "units": {
+  "latitude_deg": "decimal degrees, north positive",
+  "longitude_deg": "decimal degrees, east positive",
+  "distance_to_catchments_km": "km in NAD83 / UTM 10N, 0 inside a catchment"
+ },
+ "stations": [
+  {
+   "id": "BRI2",
+   "name": "BRI2",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.9195,
+   "longitude_deg": -122.1525,
+   "catalogs": "NGL",
+   "catchment": "SP",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14"
+  },
+  {
+   "id": "OHLN",
+   "name": "OHLN",
+   "networks": [
+    "NCN",
+    "SOPAC"
+   ],
+   "latitude_deg": 38.0062535,
+   "longitude_deg": -122.2729929,
+   "catalogs": "NCN + NGL",
+   "catchment": "HC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "NCN status Operational"
+  },
+  {
+   "id": "P181",
+   "name": "MillerKnoxCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.9145462,
+   "longitude_deg": -122.3767597,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "BK",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational"
+  },
+  {
+   "id": "P223",
+   "name": "ChabotParkCN2007",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.722,
+   "longitude_deg": -122.0998,
+   "catalogs": "EarthScope + NGL",
+   "catchment": "LC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-30"
+  },
+  {
+   "id": "P224",
+   "name": "SibleyVolcCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8638969,
+   "longitude_deg": -122.2190637,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "SP",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational"
+  },
+  {
+   "id": "P225",
+   "name": "CullCanyonCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.7138663,
+   "longitude_deg": -122.0583319,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "DC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational"
+  },
+  {
+   "id": "P229",
+   "name": "BishopRnchCN2005",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.7494,
+   "longitude_deg": -121.978,
+   "catalogs": "EarthScope + NGL",
+   "catchment": "PR",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-30"
+  },
+  {
+   "id": "ROCP",
+   "name": "ROCP",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8164,
+   "longitude_deg": -122.0629,
+   "catalogs": "NGL",
+   "catchment": "SR",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14"
+  },
+  {
+   "id": "SRB2",
+   "name": "SRB2",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8744,
+   "longitude_deg": -122.267,
+   "catalogs": "NGL",
+   "catchment": "BK",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14"
+  },
+  {
+   "id": "P262",
+   "name": "Waterbird_CN2005",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 38.0251,
+   "longitude_deg": -122.0961,
+   "catalogs": "EarthScope + NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 0.023,
+   "record_end": "2026-11-28",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-28"
+  },
+  {
+   "id": "EBMD",
+   "name": "EBMD",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.815,
+   "longitude_deg": -122.2838,
+   "catalogs": "NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 1.627,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14"
+  },
+  {
+   "id": "CACN",
+   "name": "CACN",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 38.0051,
+   "longitude_deg": -122.0415,
+   "catalogs": "NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 1.753,
+   "record_end": "2026-10-17",
+   "status_basis": "latest EarthScope session or NGL solution 2026-10-17"
+  },
+  {
+   "id": "CAPL",
+   "name": "CAPL",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.6956,
+   "longitude_deg": -121.9016,
+   "catalogs": "NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 2.543,
+   "record_end": "2026-10-17",
+   "status_basis": "latest EarthScope session or NGL solution 2026-10-17"
+  },
+  {
+   "id": "CAFN",
+   "name": "CAFN",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.5111,
+   "longitude_deg": -121.9437,
+   "catalogs": "NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 3.633,
+   "record_end": "2026-10-17",
+   "status_basis": "latest EarthScope session or NGL solution 2026-10-17"
+  },
+  {
+   "id": "ZOA1",
+   "name": "ZOA1",
+   "networks": [
+    "NCN",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.5430545,
+   "longitude_deg": -122.01595,
+   "catalogs": "NCN + NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 4.727,
+   "record_end": "2026-11-14",
+   "status_basis": "NCN status Operational"
+  }
+ ]
+}

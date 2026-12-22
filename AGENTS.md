@@ -43,6 +43,7 @@ Run commands from the repository root:
 ## Data and reporting
 
 - Keep downloaded data under ignored `data/`. Retained reference metadata belongs in tracked `metadata/`. JSON used directly by published pages belongs in `site/`.
+- `../DATA_INVENTORY.md` (in the parent `gaia` folder, shared with `soil-moisture-au26`) records all project data held locally and on Kopah. When adding, moving, or deleting data, update its row (product/version, source, extent, window, location, size, fetch script, last-verified date) in the same change. Never record credentials.
 - Common scientific data formats include CSV, Parquet, netCDF, HDF5, Zarr
 - When reporting results, state the reference frame, units, and time window of every number. 
 

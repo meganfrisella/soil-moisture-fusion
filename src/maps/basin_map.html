@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en" data-map-ready="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__MAP_TITLE__</title>
+  <link rel="stylesheet" href="__LEAFLET_CSS__"
+        integrity="__LEAFLET_CSS_INTEGRITY__" crossorigin="">
+  <style>
+    :root { color-scheme: light; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+            --ink: #0b0b0b; --ink-2: #52514e; --muted: #898781; --line: #e1e0d9; --surface: #fcfcfb;
+            color: var(--ink); background: var(--surface); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--surface); }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
+    .map-wrap { position: relative; min-width: 0; }
+    #map { height: 100vh; min-height: 500px; background: #e8e8e4; }
+    #panel { padding: 16px; border-left: 1px solid var(--line); overflow: auto; max-height: 100vh; }
+    h1 { font-size: 15px; line-height: 1.3; margin: 0 0 12px; }
+    label.control { display: block; font-size: 11px; font-weight: 600; color: var(--ink-2); margin: 12px 0 4px; }
+    select { width: 100%; font: inherit; padding: 5px 6px; border: 1px solid #c3c2b7; border-radius: 4px; background: #fff; color: var(--ink); }
+    .scale { margin: 12px 0 4px; }
+    .scale-row { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 3px 0; font-variant-numeric: tabular-nums; }
+    .chip { width: 22px; height: 12px; border-radius: 2px; flex-shrink: 0; }
+    .scale-row .n { margin-left: auto; color: var(--muted); }
+    .key { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 6px 0; }
+    .key svg { flex-shrink: 0; }
+    .note { color: var(--ink-2); font-size: 11px; margin: 6px 0 0; }
+    .muted { color: var(--muted); }
+    hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+    #grid-hint { position: absolute; top: 10px; left: 54px; z-index: 700; background: #fffffff0; color: var(--ink-2);
+                 padding: 5px 9px; border-radius: 4px; font-size: 12px; box-shadow: 0 1px 4px #0002; }
+    #status { position: absolute; bottom: 32px; left: 12px; z-index: 700; max-width: 390px; background: #fff; padding: 10px; border-radius: 4px; }
+    .leaflet-tooltip.card { font: 12px/1.4 system-ui, sans-serif; color: var(--ink); padding: 8px 10px; max-width: 300px; white-space: normal; }
+    .card b { display: block; font-size: 13px; margin-bottom: 3px; }
+    .card dl { display: grid; grid-template-columns: auto 1fr; gap: 1px 10px; margin: 4px 0 0; }
+    .card dt { color: var(--ink-2); }
+    .card dd { margin: 0; font-variant-numeric: tabular-nums; }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; }
+      #map { height: 70vh; min-height: 380px; }
+      #panel { max-height: none; border-left: 0; border-top: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="map-wrap">
+      <div id="map" aria-label="Gaged basins coloured by attribute, soil moisture sensors, rain gauges and SMAP grid"></div>
+      <div id="grid-hint" hidden>Zoom in to see the SMAP 9 km grid</div>
+      <div id="status" hidden role="status"></div>
+    </div>
+    <aside id="panel" aria-label="Map controls and legend">
+      <h1>CONUS gaged basins, soil moisture sensors and rain gauges</h1>
+      <label class="control" for="attribute">Colour basins by</label>
+      <select id="attribute"></select>
+      <label class="control" for="size">Basin drainage area</label>
+      <select id="size"></select>
+      <label class="control" for="gauges">Rain gauges</label>
+      <select id="gauges"></select>
+      <div class="scale" id="scale" aria-live="polite"></div>
+      <p class="note" id="attribute-note"></p>
+      <hr>
+      <div id="keys"></div>
+      <hr>
+      <div id="sources" class="note"></div>
+    </aside>
+  </main>
+  <noscript>This interactive map requires JavaScript. Basin and station metadata are embedded in the page source.</noscript>
+  <script id="map-data" type="application/json">__MAP_DATA__</script>
+  <script src="__LEAFLET_JS__" integrity="__LEAFLET_JS_INTEGRITY__" crossorigin=""></script>
+  <script>
+    "use strict";
+    const data = JSON.parse(document.getElementById("map-data").textContent);
+    const esc = v => String(v ?? "—").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const fmt = (v, d=2) => Number(v).toFixed(d);
+    const rows = pairs => `<dl>${pairs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+    const status = document.getElementById("status");
+    const attrSelect = document.getElementById("attribute");
+    const sizeSelect = document.getElementById("size");
+    const sizeCounts = Object.fromEntries(data.size_classes.map(c => [c.key, data.basins.filter(b => b.size === c.key).length]));
+    attrSelect.innerHTML = data.attributes.map(a => `<option value="${esc(a.key)}">${esc(a.label)}</option>`).join("");
+    sizeSelect.innerHTML = `<option value="all">All basins (${data.basins.length.toLocaleString()})</option>` +
+      data.size_classes.map(c => `<option value="${esc(c.key)}">${esc(c.label)} (${sizeCounts[c.key].toLocaleString()})</option>`).join("");
+    const attribute = () => data.attributes.find(a => a.key === attrSelect.value);
+    const binOf = (a, v) => { let i = 0; while (i < a.breaks.length && v >= a.breaks[i]) i++; return i; };
+    const binLabel = (a, i) => i === 0 ? `< ${a.breaks[0]}` : i === a.breaks.length ? `≥ ${a.breaks.at(-1)}` : `${a.breaks[i-1]} – ${a.breaks[i]}`;
+    const triangle = (size=14) => `<svg width="${size}" height="${size}" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5 L13 12.5 L1 12.5 Z" fill="#0b0b0b" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+    const circle = `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#eb6834" stroke="#fff" stroke-width="1.5"/></svg>`;
+    const dot = color => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="3" fill="${color}"/></svg>`;
+    const gauges = data.gauges;
+    const GAUGE_COLORS = {volunteer: "#5cc7a0", agency: "#0f7a54"};
+    const volunteerNet = gauges.networks.indexOf("CoCoRaHS");
+    const gaugeCounts = gauges.networks.map((_, n) => gauges.net.filter(v => v === n).length);
+    const agencyNames = gauges.networks.filter((_, n) => n !== volunteerNet);
+    const agencyCount = gauges.id.length - (volunteerNet < 0 ? 0 : gaugeCounts[volunteerNet]);
+    const gaugeSelect = document.getElementById("gauges");
+    gaugeSelect.innerHTML = `<option value="all">All networks (${gauges.id.length.toLocaleString()})</option>` +
+      `<option value="agency">${esc(agencyNames.join(", ") || "Agency networks")} only (${agencyCount.toLocaleString()})</option>` +
+      `<option value="none">Hidden</option>`;
+    const gridKey = `<svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M0 4.5H22M0 10.5H22M7.5 0V14M15.5 0V14" stroke="#52514e" stroke-width="1" fill="none"/></svg>`;
+    const src = data.sources;
+    const gnssCount = net => data.gnss.filter(s => s.networks.includes(net)).length;
+    document.getElementById("keys").innerHTML =
+      `<div class="key">${circle}<span>In-situ point probes, active · ${data.probes.length} <span class="muted">(ISMN)</span></span></div>` +
+      `<p class="note">Soil moisture series ending on or after ${esc(src.active_since)} (ISMN snapshot ${esc(src.ismn_snapshot)} minus 365 days). COSMOS and inactive probes are not shown.</p>` +
+      `<div class="key">${triangle()}<span>GNSS stations, operating · ${data.gnss.length.toLocaleString()} <span class="muted">(NOAA CORS ${gnssCount("NCN").toLocaleString()} · NOTA ${gnssCount("NOTA").toLocaleString()})</span></span></div>` +
+      `<p class="note">NOAA CORS Network status Operational on ${esc(src.gnss_snapshot)}, or a NOTA session ending on or after ${esc(src.gnss_active_since)} (365 days). ${data.gnss.filter(s => s.networks.length === 2).length.toLocaleString()} stations operate in both networks. No GNSS-IR suitability screening.</p>` +
+      `<div class="key">${dot(GAUGE_COLORS.agency)}<span>Rain gauges, ${esc(agencyNames.join(", "))} · ${agencyCount.toLocaleString()} <span class="muted">(GHCN-Daily)</span></span></div>` +
+      (volunteerNet < 0 ? "" : `<div class="key">${dot(GAUGE_COLORS.volunteer)}<span>Rain gauges, CoCoRaHS volunteers · ${gaugeCounts[volunteerNet].toLocaleString()}</span></div>`) +
+      `<p class="note">GHCN-Daily stations in the 48 states and DC whose precipitation record includes ${esc(src.gauge_year)} (first year ≤ ${esc(src.gauge_year)} ≤ last year; days reported are not checked). A stand-in for the gauges behind the CPC daily gauge analysis used by SMAP L4 and NLDAS-2, which publishes gauge counts per 0.25° cell but no station list.</p>` +
+      `<div class="key">${gridKey}<span>SMAP EASE-Grid 2.0 9 km cells <span class="muted">(zoom ≥ ${data.smap.min_zoom})</span></span></div>`;
+    document.getElementById("sources").innerHTML =
+      `Basins: GAGES-II (Falcone, 2011), ${data.basins.length.toLocaleString()} CONUS basins; outlines simplified for display. ` +
+      `Probes: ISMN station inventory, ${esc(src.ismn_snapshot)} UTC. GNSS: NOAA CORS ITRF2020 coordinate list and EarthScope GAGE site metadata, ${esc(src.gnss_snapshot)} UTC. Rain gauges: GHCN-Daily station list and inventory, retrieved ${esc(src.ghcnd_retrieved)} UTC. Coordinates WGS84. ` +
+      `<a href="${esc(src.gagesii_url)}" target="_blank" rel="noopener">GAGES-II</a> · <a href="https://ismn.earth/en/dataviewer/" target="_blank" rel="noopener">ISMN</a> · ` +
+      `<a href="https://geodesy.noaa.gov/CORS/" target="_blank" rel="noopener">NOAA CORS</a> · <a href="https://www.earthscope.org/data/gnss/" target="_blank" rel="noopener">EarthScope GNSS</a> · <a href="https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily" target="_blank" rel="noopener">GHCN-Daily</a>`;
+
+    function updateScale(counts) {
+      const a = attribute();
+      document.getElementById("scale").innerHTML = a.colors.map((c, i) =>
+        `<div class="scale-row"><span class="chip" style="background:${c}"></span><span>${esc(binLabel(a, i))}</span><span class="n">${counts[i].toLocaleString()}</span></div>`).join("");
+      document.getElementById("attribute-note").textContent = a.note + " Counts are basins in the selected size range.";
+    }
+
+    if (!window.L) {
+      status.hidden = false;
+      status.textContent = "The map library could not load. Connect to the internet and reload.";
+    } else {
+      const map = L.map("map", {zoomSnap: .25, preferCanvas: true});
+      map.createPane("grid").style.zIndex = 420;
+      map.createPane("gauges").style.zIndex = 430;
+      map.createPane("gnss").style.zIndex = 440;
+      map.createPane("probes").style.zIndex = 450;
+      const basinRenderer = L.canvas({padding: .3});
+      const gridRenderer = L.canvas({pane: "grid", padding: .3});
+      const probeRenderer = L.canvas({pane: "probes", padding: .3});
+      const gnssRenderer = L.canvas({pane: "gnss", padding: .3});
+      const gaugeRenderer = L.canvas({pane: "gauges", padding: .3});
+      // Canvas triangle: a CircleMarker (same hit area) that draws an upward triangle of half-width ~radius.
+      const Triangle = L.CircleMarker.extend({
+        _updatePath() {
+          const r = this._renderer;
+          if (!r._drawing || this._empty()) return;
+          const p = this._point, s = this._radius, ctx = r._ctx;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - s);
+          ctx.lineTo(p.x + s * .95, p.y + s * .7);
+          ctx.lineTo(p.x - s * .95, p.y + s * .7);
+          ctx.closePath();
+          r._fillStroke(ctx, this);
+        }
+      });
+      let built = false;
+      const tiles = L.tileLayer(data.basemap.url, {maxZoom: 16, attribution: data.basemap.attribution}).addTo(map);
+      function ready() {
+        const images = [...document.querySelectorAll(".leaflet-tile")];
+        document.documentElement.dataset.mapReady = String(built && status.hidden && !tiles.isLoading() &&
+          images.length > 0 && images.every(i => i.complete && i.naturalWidth > 0));
+      }
+      tiles.on("load", ready);
+      tiles.on("tileerror", () => { document.documentElement.dataset.mapReady = "false"; status.hidden = false;
+        status.textContent = "Some basemap tiles could not load; basin and sensor layers are unaffected."; });
+      L.control.scale({imperial: false}).addTo(map);
+      map.fitBounds([[24.5, -124.8], [49.4, -66.9]]);
+
+      const decode = rings => rings.map(r => { const out = []; let x = 0, y = 0;
+        for (let i = 0; i < r.length; i += 2) { x += r[i]; y += r[i+1]; out.push([y / 1e4, x / 1e4]); } return out; });
+      const basinCard = b => `<b>${esc(b.name)}</b>` + rows([["USGS gage", b.id], ["Drainage area", fmt(b.area, 1) + " km²"],
+        ["Aridity (PET/P)", fmt(b.aridity)], ["Forest fraction", fmt(b.forest_frac)], ["Snow fraction", fmt(b.snow_frac)],
+        ["GAGES-II class", b.ref ? "Reference" : "Non-reference"], ["Active WY2009", b.active_2009 ? "Yes" : "No"]]);
+      const baseStyle = {weight: .5, color: "#ffffff", opacity: .9, fillOpacity: .78};
+      const group = L.layerGroup().addTo(map);
+      const polygons = data.basins.map(b => {
+        const layer = L.polygon(decode(b.rings), {...baseStyle, renderer: basinRenderer});
+        layer.bindTooltip(() => basinCard(b), {sticky: true, className: "card", direction: "auto"});
+        layer.on("mouseover", () => { layer.setStyle({weight: 2, color: "#0b0b0b"}); });
+        layer.on("mouseout", () => { layer.setStyle({weight: baseStyle.weight, color: baseStyle.color}); });
+        return {basin: b, layer};
+      });
+      function recolor() {
+        const a = attribute(), sel = sizeSelect.value;
+        const counts = a.colors.map(() => 0);
+        polygons.forEach(({basin, layer}) => {
+          const i = binOf(a, basin[a.key]);
+          layer.setStyle({fillColor: a.colors[i]});
+          if (sel === "all" || basin.size === sel) counts[i]++;
+        });
+        updateScale(counts);
+      }
+      function filterSize() {
+        const sel = sizeSelect.value;
+        group.clearLayers();
+        polygons.forEach(({basin, layer}) => { if (sel === "all" || basin.size === sel) group.addLayer(layer); });
+        recolor();
+      }
+      attrSelect.addEventListener("change", recolor);
+      sizeSelect.addEventListener("change", filterSize);
+
+      const stationCard = (s, kind) => `<b>${esc(s.name)}</b>` + rows([["Type", kind], ["Network", s.network], ["ISMN station", s.id],
+        ["Location", `${fmt(s.lat, 4)}°, ${fmt(s.lon, 4)}°`], ["SM record (UTC)", `${s.start} – ${s.end}`], ["Depths", s.depths.join(", ") || "—"]]);
+      data.probes.forEach(s => L.circleMarker([s.lat, s.lon], {renderer: probeRenderer, radius: 4.5, weight: 1.5, color: "#fff",
+        fillColor: "#eb6834", fillOpacity: 1}).bindTooltip(stationCard(s, "In-situ point probe"), {className: "card"}).addTo(map));
+      const gnssCard = s => `<b>${esc(s.name || s.id)}</b>` + rows([["GNSS station", s.id],
+        ["Operating in", s.networks.map(n => n === "NCN" ? "NOAA CORS" : n).join(" + ")],
+        ["NOAA CORS status", s.ncn_status ?? "Not listed"], ["NOTA class", s.nota_class ?? "Not listed"],
+        ["Last NOTA session (UTC)", s.nota_last_session ?? "—"], ["Location", `${fmt(s.lat, 4)}°, ${fmt(s.lon, 4)}°`]]);
+      data.gnss.forEach(s => new Triangle([s.lat, s.lon], {renderer: gnssRenderer, radius: 5.5, weight: 1.2, color: "#fff",
+        fillColor: "#0b0b0b", fillOpacity: 1}).bindTooltip(gnssCard(s), {className: "card"}).addTo(map));
+
+      // Rain gauges: dots sized by zoom; markers are created on first display and reused.
+      const gaugeLayer = L.layerGroup().addTo(map);
+      const gaugeRadius = () => { const z = map.getZoom(); return z < 6 ? 1.3 : z < 8 ? 2.2 : z < 10 ? 3.2 : 4.2; };
+      const gaugeCard = i => `<b>${esc(gauges.name[i])}</b>` + rows([["Type", "Rain gauge"], ["Network", gauges.networks[gauges.net[i]]],
+        ["GHCN-Daily station", gauges.id[i]], ["Location", `${fmt(gauges.lat[i], 4)}°, ${fmt(gauges.lon[i], 4)}°`],
+        ["Precipitation record (years)", `${gauges.first[i]} – ${gauges.last[i]}`]]);
+      let gaugeMarkers = null, gaugeDrawn = null;
+      function drawGauges() {
+        const sel = gaugeSelect.value, radius = gaugeRadius();
+        if (gaugeDrawn && gaugeDrawn.sel === sel && gaugeDrawn.radius === radius) return;
+        gaugeLayer.clearLayers();
+        gaugeDrawn = {sel, radius};
+        if (sel === "none") return;
+        gaugeMarkers ??= gauges.id.map((_, i) => {
+          const volunteer = gauges.net[i] === volunteerNet;
+          const marker = L.circleMarker([gauges.lat[i], gauges.lon[i]], {renderer: gaugeRenderer, radius, stroke: false,
+            fillColor: volunteer ? GAUGE_COLORS.volunteer : GAUGE_COLORS.agency, fillOpacity: .9});
+          marker.bindTooltip(() => gaugeCard(i), {className: "card"});
+          return {volunteer, marker};
+        });
+        gaugeMarkers.forEach(m => { if (sel === "all" || !m.volunteer) { m.marker.setRadius(radius); gaugeLayer.addLayer(m.marker); } });
+      }
+      gaugeSelect.addEventListener("change", drawGauges);
+      map.on("zoomend", drawGauges);
+
+      const grid = L.layerGroup().addTo(map);
+      const hint = document.getElementById("grid-hint");
+      function drawGrid() {
+        grid.clearLayers();
+        const show = map.getZoom() >= data.smap.min_zoom;
+        hint.hidden = show;
+        if (!show) return;
+        const b = map.getBounds().pad(.2), s = b.getSouth(), n = b.getNorth(), w = b.getWest(), e = b.getEast();
+        const style = {renderer: gridRenderer, interactive: false, color: "#52514e", weight: .8, opacity: .7};
+        data.smap.lon_edges.filter(x => x >= w && x <= e).forEach(x => grid.addLayer(L.polyline([[s, x], [n, x]], style)));
+        data.smap.lat_edges.filter(y => y >= s && y <= n).forEach(y => grid.addLayer(L.polyline([[y, w], [y, e]], style)));
+      }
+      map.on("moveend", drawGrid);
+      filterSize();
+      drawGauges();
+      drawGrid();
+      // The top canvas (probes) receives every pointer event, so pass each move down the stack
+      // until a renderer finds a feature under the pointer; lower renderers then clear their hover.
+      const hoverStack = [probeRenderer, gnssRenderer, gaugeRenderer, basinRenderer];
+      const lower = hoverStack.slice(1).filter(r => r._container);
+      if (probeRenderer._container) {
+        probeRenderer._container.addEventListener("mousemove", e => {
+          let hit = Boolean(probeRenderer._hoveredLayer);
+          lower.forEach(r => { if (hit) { r._handleMouseOut(e); } else { r._onMouseMove(e); hit = Boolean(r._hoveredLayer); } });
+        });
+        probeRenderer._container.addEventListener("mouseout", e => lower.forEach(r => r._handleMouseOut(e)));
+      }
+      built = true;
+      ready();
+    }
+  </script>
+</body>
+</html>

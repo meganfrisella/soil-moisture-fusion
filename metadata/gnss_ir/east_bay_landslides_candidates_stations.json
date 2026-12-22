@@ -1,0 +1,363 @@
+{
+ "description": "GNSS-IR candidates among the current East Bay Hills GNSS sites: every screening pass, plus sites kept by request although they fail (see screening_note).",
+ "screening": "exploration/east_bay_landslides/gnss_ir/east_bay_landslides_screening.json",
+ "screening_days": "UTC dates listed in exploration/east_bay_landslides/gnss_ir/east_bay_landslides_days.txt",
+ "kept_despite_failure": [
+  "OHLN",
+  "ZOA1"
+ ],
+ "units": {
+  "latitude_deg": "decimal degrees, north positive",
+  "longitude_deg": "decimal degrees, east positive",
+  "distance_to_catchments_km": "km in NAD83 / UTM 10N, 0 inside a catchment",
+  "median_rh_m": "metres, antenna phase centre to reflecting surface",
+  "max_interval_s": "seconds"
+ },
+ "stations": [
+  {
+   "id": "BRI2",
+   "name": "BRI2",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.9195,
+   "longitude_deg": -122.1525,
+   "catalogs": "NGL",
+   "catchment": "SP",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 79 of 79 days with files",
+     "L1 fallback on 79 of 79 signal days"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.21,
+    "l2c_arcs": 1585,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "OHLN",
+   "name": "OHLN",
+   "networks": [
+    "NCN",
+    "SOPAC"
+   ],
+   "latitude_deg": 38.0062535,
+   "longitude_deg": -122.2729929,
+   "catalogs": "NCN + NGL",
+   "catchment": "HC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "NCN status Operational",
+   "gnss_ir_screening": {
+    "overall": "fail",
+    "failed_checks": {
+     "antenna_height": "median RH outside 1.0-3.0 m (\u00b1 0.05 m)"
+    },
+    "flags": [
+     "signal on 75 of 79 days with files",
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 79 of 79 days with files",
+     "L1 fallback on 75 of 75 signal days",
+     "passes on 75 of 79 days with files"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 0.91,
+    "l2c_arcs": 1383,
+    "max_interval_s": 30.0
+   },
+   "screening_note": "Kept by request although it does not pass the GNSS-IR screen: antenna_height: median RH outside 1.0-3.0 m (\u00b1 0.05 m)"
+  },
+  {
+   "id": "P181",
+   "name": "MillerKnoxCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.9145462,
+   "longitude_deg": -122.3767597,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "BK",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "L1 fallback on 39 of 79 signal days"
+    ],
+    "l2_snr_status": [
+     "l2c",
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.476,
+    "l2c_arcs": 3279,
+    "max_interval_s": 30.0
+   }
+  },
+  {
+   "id": "P223",
+   "name": "ChabotParkCN2007",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.722,
+   "longitude_deg": -122.0998,
+   "catalogs": "EarthScope + NGL",
+   "catchment": "LC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-30",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.785,
+    "l2c_arcs": 3703,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "P224",
+   "name": "SibleyVolcCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8638969,
+   "longitude_deg": -122.2190637,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "SP",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.445,
+    "l2c_arcs": 2390,
+    "max_interval_s": 30.0
+   }
+  },
+  {
+   "id": "P225",
+   "name": "CullCanyonCN2005",
+   "networks": [
+    "NCN",
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.7138663,
+   "longitude_deg": -122.0583319,
+   "catalogs": "NCN + EarthScope + NGL",
+   "catchment": "DC",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "NCN status Operational",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [],
+    "l2_snr_status": [
+     "l2c"
+    ],
+    "median_rh_m": 1.14,
+    "l2c_arcs": 1971,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "P229",
+   "name": "BishopRnchCN2005",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.7494,
+   "longitude_deg": -121.978,
+   "catalogs": "EarthScope + NGL",
+   "catchment": "PR",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-30",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-30",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "signal on 72 of 79 days with files",
+     "passes on 72 of 79 days with files"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.896,
+    "l2c_arcs": 2844,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "ROCP",
+   "name": "ROCP",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8164,
+   "longitude_deg": -122.0629,
+   "catalogs": "NGL",
+   "catchment": "SR",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 16 of 76 days with files",
+     "L1 fallback on 16 of 76 signal days"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.51,
+    "l2c_arcs": 1961,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "SRB2",
+   "name": "SRB2",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.8744,
+   "longitude_deg": -122.267,
+   "catalogs": "NGL",
+   "catchment": "BK",
+   "distance_to_catchments_km": 0.0,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "signal on 7 of 79 days with files",
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 79 of 79 days with files",
+     "L1 fallback on 7 of 7 signal days",
+     "passes on 7 of 79 days with files"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 2.401,
+    "l2c_arcs": 70,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "P262",
+   "name": "Waterbird_CN2005",
+   "networks": [
+    "NOTA",
+    "SOPAC"
+   ],
+   "latitude_deg": 38.0251,
+   "longitude_deg": -122.0961,
+   "catalogs": "EarthScope + NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 0.023,
+   "record_end": "2026-11-28",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-28",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "signal on 72 of 74 days with files",
+     "passes on 72 of 74 days with files"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.826,
+    "l2c_arcs": 3560,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "EBMD",
+   "name": "EBMD",
+   "networks": [
+    "SOPAC"
+   ],
+   "latitude_deg": 37.815,
+   "longitude_deg": -122.2838,
+   "catalogs": "NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 1.627,
+   "record_end": "2026-11-14",
+   "status_basis": "latest EarthScope session or NGL solution 2026-11-14",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 79 of 79 days with files",
+     "L1 fallback on 79 of 79 signal days"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.94,
+    "l2c_arcs": 2738,
+    "max_interval_s": 15.0
+   }
+  },
+  {
+   "id": "ZOA1",
+   "name": "ZOA1",
+   "networks": [
+    "NCN",
+    "SOPAC"
+   ],
+   "latitude_deg": 37.5430545,
+   "longitude_deg": -122.01595,
+   "catalogs": "NCN + NGL",
+   "catchment": null,
+   "distance_to_catchments_km": 4.727,
+   "record_end": "2026-11-14",
+   "status_basis": "NCN status Operational",
+   "gnss_ir_screening": {
+    "overall": "pass",
+    "failed_checks": {},
+    "flags": [
+     "RINEX 2 L2 anti-spoofing LLI flag (P(Y)-like) on 66 of 66 days with files",
+     "non-choke-ring antenna: MPL_WAAS_2225NW"
+    ],
+    "l2_snr_status": [
+     "l2c_unverified"
+    ],
+    "median_rh_m": 1.491,
+    "l2c_arcs": 2201,
+    "max_interval_s": 30.0
+   }
+  }
+ ]
+}
