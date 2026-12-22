@@ -13,7 +13,8 @@ import tempfile
 from time import perf_counter
 from urllib.request import urlopen
 
-
+# Generic client name for servers that reject urllib's default User-Agent (e.g. ISMN); no personal details.
+USER_AGENT = 'soil-moisture-fusion/0.1 (research workflow)'
 TIMEOUT_SECONDS = 120
 CHUNK_BYTES = 1024 * 1024
 

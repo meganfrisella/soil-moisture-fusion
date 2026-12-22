@@ -8,6 +8,7 @@ import unittest
 from unittest import mock
 
 import numpy as np
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -138,6 +139,40 @@ class SoilMoistureTests(unittest.TestCase):
         tracks.TRACK_INDEX_CACHE["/tmp/vwc_tracks.json"] = "stale"
         soil_moisture.clear_gnssrefl_caches()
         self.assertEqual((phase_functions._ALL_PHASE_CACHE, tracks.TRACK_INDEX_CACHE), ({}, {}))
+
+    def test_track_count_refusals_trigger_the_fallback(self):
+        """Both gnssrefl track-count exits are recognized; other gnssrefl failures are not retried."""
+        self.assertTrue(soil_moisture.too_few_tracks(
+            "The code thinks you are using  11  satellite tracks but that is pretty close to the default ( 10 )"))
+        self.assertTrue(soil_moisture.too_few_tracks(
+            "The code thinks you are using  5  satellite tracks but you are requiring 10  for each VWC point."))
+        self.assertFalse(soil_moisture.too_few_tracks("No data were found. Check your frequency request"))
+
+    def test_run_site_retries_leveling_at_the_fallback_track_minimum(self):
+        """A too-few-tracks refusal reruns leveling once at the fallback; the result records the minimum used."""
+        day = date(2025, 9, 1)
+        attempts = []
+
+        def level(site, days, refl_code, settings, frequency):
+            attempts.append(settings.minvalperbin)
+            if settings.minvalperbin == 10:
+                print("The code thinks you are using  9  satellite tracks but you are requiring 10")
+                raise RuntimeError("gnssrefl vwc exited")
+            return pd.DataFrame({"date": [day], "vwc_m3_m3": [0.12]})
+
+        passes = pd.DataFrame({"date": [day, day], "phase_deg": [10.0, 12.0], "norm_amp": [1.0, 1.0]})
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(soil_moisture, "prepare_snr", return_value={"days_with_snr": 1}), \
+                mock.patch.object(soil_moisture, "prepare_phase", return_value=[day]), \
+                mock.patch.object(soil_moisture, "level_vwc", side_effect=level), \
+                mock.patch.object(soil_moisture, "read_passes", return_value=passes):
+            vwc, note = soil_moisture.run_site("P449", ["nota"], [day], Path(tmp), Path(tmp),
+                                               fallback_minvalperbin=8)
+        self.assertEqual(attempts, [10, 8])
+        self.assertEqual(vwc[["vwc_m3_m3", "n_passes", "minvalperbin"]].values.tolist(), [[0.12, 2, 8]])
+        self.assertAlmostEqual(vwc["vwc_se_m3_m3"].iloc[0], soil_moisture.VWC_PER_DEGREE * np.sqrt(2) / np.sqrt(2))
+        self.assertEqual((note["minvalperbin"], note["days_with_vwc"], note["days_with_phase_inputs"]), (8, 1, 1))
+        self.assertNotIn("error", note)
 
 
 if __name__ == "__main__":

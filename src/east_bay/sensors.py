@@ -253,19 +253,10 @@ def parse_ngl(text, box):
 
 def parse_earthscope(text, box):
     """EarthScope GAGE sites inside ``box`` (all networks): one row per ID with session span."""
-    frame = pd.read_csv(io.StringIO(text))
-    frame.columns = [re.sub(r'^#fields=|\[.*$', '', column) for column in frame.columns]
+    frame = catalogs.read_earthscope(text)
     west, south, east, north = box
     frame = frame[frame['latitude'].between(south, north) & frame['longitude'].between(west, east)]
-    rows = []
-    for site, group in frame.groupby('ID'):
-        networks = sorted({n for value in group['networks'].dropna() for n in value.split(';')})
-        rows.append(dict(id=site, name=group['station_name'].iloc[0],
-                         latitude_deg=float(group['latitude'].iloc[0]), longitude_deg=float(group['longitude'].iloc[0]),
-                         networks=networks,
-                         start=pd.to_datetime(group['session_start_time'], utc=True).min().date(),
-                         end=pd.to_datetime(group['session_stop_time'], utc=True).max().date()))
-    return pd.DataFrame(rows, columns=['id', 'name', 'latitude_deg', 'longitude_deg', 'networks', 'start', 'end'])
+    return catalogs.earthscope_sites(frame)
 
 
 def gnss_sites(ncn, earthscope, ngl, as_of):

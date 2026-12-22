@@ -44,57 +44,26 @@ import json
 from pathlib import Path
 import re
 import sys
-import urllib.request
-
-import shapefile
-from shapely.geometry import shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gnss.catalogs import (NCN_COORDS_FILE, NCN_COORDS_URL, STATE_BOUNDARY_FILE, STATE_BOUNDARY_URL,  # noqa: E402
-                           WINDOW_START, parse_earthscope_sites, parse_ncn_coords)
+from gnss.catalogs import (NCN_COORDS_FILE, NCN_COORDS_URL, NCN_SITE_LOG_URL, STATE_BOUNDARY_FILE,  # noqa: E402
+                           STATE_BOUNDARY_URL, WINDOW_START, fetch_file, fetch_site_log, parse_earthscope_sites,
+                           parse_ncn_coords, receiver_dates, state_polygon)
 
 
-NCN_ROOT = "https://noaa-cors-pds.s3.amazonaws.com"
-NCN_SITE_LOG_URL = NCN_ROOT + "/station_log/{site}.log.txt"
 EARTHSCOPE_SITES_URL = (
     "https://web-services.unavco.org/gps/metadata/sites/v1"
     "?minlatitude=45.4&maxlatitude=49.1&minlongitude=-125.0&maxlongitude=-116.8"
 )
 NCN_STATE = "WA"
-RECEIVER_SECTION_RE = re.compile(r"^3\.\d+\s+Receiver Type", re.M)
-DATE_REMOVED_RE = re.compile(r"Date Removed\s*:\s*(\S+)")
 SITE_NAME_RE = re.compile(r"Site Name\s*:\s*(.+)")
-
-
-def fetch(url: str, path: Path, marker: bytes, timeout: int = 120) -> Path:
-    """Download ``url`` to ``path`` unless a valid cached copy already exists."""
-    if path.exists() and path.stat().st_size and marker in path.read_bytes():
-        return path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with urllib.request.urlopen(url, timeout=timeout) as response:
-        body = response.read()
-    if marker not in body:
-        raise ValueError(f"{url} did not contain expected marker {marker!r}")
-    path.write_bytes(body)
-    return path
-
-
-def state_polygon(boundary_zip: Path, state: str = NCN_STATE):
-    """Return the shapely geometry for ``state`` (USPS code) from a Census state shapefile zip."""
-    reader = shapefile.Reader(str(boundary_zip))
-    field = [f[0] for f in reader.fields[1:]].index("STUSPS")
-    return next(shape(r.shape.__geo_interface__) for r in reader.iterShapeRecords() if r.record[field] == state)
 
 
 def last_receiver_removed(site_log: str) -> str | None:
     """Return the latest receiver's "Date Removed" (YYYY-MM-DD), or None if open."""
-    sections = RECEIVER_SECTION_RE.split(site_log)
-    if len(sections) < 2:
-        return None
-    match = DATE_REMOVED_RE.search(sections[-1])
-    if not match or not re.match(r"\d{4}-\d{2}-\d{2}", match[1]):
-        return None
-    return match[1][:10]
+    receivers = receiver_dates(site_log)
+    removed = receivers[-1][1] if receivers else None
+    return removed.isoformat() if removed else None
 
 
 def ncn_active(status: str, site_log: str | None, window_start: date = WINDOW_START) -> tuple[bool, str]:
@@ -110,17 +79,15 @@ def ncn_active(status: str, site_log: str | None, window_start: date = WINDOW_ST
 def build(cache_dir: Path, snapshot: date) -> dict:
     """Assemble the Washington station config from cached or downloaded catalogs."""
     snap_dir = cache_dir / snapshot.isoformat()
-    coords_path = fetch(NCN_COORDS_URL, snap_dir / NCN_COORDS_FILE, b"ITRF2020")
-    sites_path = fetch(EARTHSCOPE_SITES_URL, snap_dir / "earthscope_sites_wa_box.csv", b"#fields=ID")
-    boundary_path = fetch(STATE_BOUNDARY_URL, cache_dir / STATE_BOUNDARY_FILE, b"PK\x03\x04")
+    coords_path = fetch_file(NCN_COORDS_URL, snap_dir / NCN_COORDS_FILE, b"ITRF2020")
+    sites_path = fetch_file(EARTHSCOPE_SITES_URL, snap_dir / "earthscope_sites_wa_box.csv", b"#fields=ID")
+    boundary_path = fetch_file(STATE_BOUNDARY_URL, cache_dir / STATE_BOUNDARY_FILE, b"PK\x03\x04")
     ncn = parse_ncn_coords(coords_path.read_text())
-    nota = parse_earthscope_sites(sites_path.read_text(), state_polygon(boundary_path))
+    nota = parse_earthscope_sites(sites_path.read_text(), state_polygon(boundary_path, NCN_STATE))
 
     stations: dict[str, dict] = {}
     for row in ncn.itertuples(index=False):
-        site = row.id.lower()
-        log_text = fetch(NCN_SITE_LOG_URL.format(site=site), snap_dir / "ncn_site_logs" / f"{site}.log.txt",
-                         b"Site Information Form").read_text(errors="replace")
+        log_text = fetch_site_log(row.id, snap_dir)
         active, evidence = ncn_active(row.ncn_status, log_text)
         name_match = SITE_NAME_RE.search(log_text)
         name = name_match[1].strip() if name_match else None

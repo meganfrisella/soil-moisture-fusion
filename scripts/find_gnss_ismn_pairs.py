@@ -40,23 +40,17 @@ e.g. ``conus_ismn_probe_1000m_stations.json``.
 
 import argparse
 from datetime import date
-import io
 import json
-import re
 from pathlib import Path
 import sys
 
 import numpy as np
 import pandas as pd
 from pyproj import Geod
-from shapely import contains_xy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from build_gnss_station_config import NCN_SITE_LOG_URL, RECEIVER_SECTION_RE, fetch  # noqa: E402
-from gnss.catalogs import (EARTHSCOPE_CONUS_FILE, EARTHSCOPE_CONUS_URL, NCN_COORDS_FILE,  # noqa: E402
-                           STATE_BOUNDARY_FILE, WINDOW_START, conus_polygon, parse_earthscope_sites,
-                           parse_ncn_coords)
+from gnss import catalogs  # noqa: E402
+from gnss.catalogs import WINDOW_START  # noqa: E402
 from insitu import ismn  # noqa: E402
 
 TIERS_M = (100, 1_000, 10_000)
@@ -64,61 +58,29 @@ ISMN_KINDS = ("probe", "gnss_ir", "cosmic_ray")
 GEOD = Geod(ellps="WGS84")
 
 
-def gnss_sites(catalog_dir: Path, polygon) -> pd.DataFrame:
-    """Operating NCN and NOTA sites in CONUS, one row per four-character ID."""
-    ncn = parse_ncn_coords((catalog_dir / NCN_COORDS_FILE).read_text(), state=None)
-    ncn = ncn[ncn["ncn_status"].eq("Operational")
-              & contains_xy(polygon, ncn["longitude_deg"], ncn["latitude_deg"])]
-    path = fetch(EARTHSCOPE_CONUS_URL, catalog_dir / EARTHSCOPE_CONUS_FILE, b"#fields=ID", timeout=300)
-    nota = parse_earthscope_sites(path.read_text(), polygon, state=None)
-    nota = nota[nota["session_stop"] >= WINDOW_START]
-    sites = {}
-    for row in ncn.itertuples(index=False):
-        sites[row.id] = {"gnss_id": row.id, "networks": {"NCN"}, "lat": row.latitude_deg, "lon": row.longitude_deg}
-    for row in nota.itertuples(index=False):
-        entry = sites.setdefault(row.id, {"gnss_id": row.id, "networks": set(),
-                                          "lat": row.latitude_deg, "lon": row.longitude_deg})
-        entry["networks"].add("NOTA")
-    frame = pd.DataFrame(sites.values())
-    frame["networks"] = frame["networks"].map(lambda n: "+".join(sorted(n)))
-    return frame
-
-
-def earthscope_sessions(text: str) -> pd.DataFrame:
-    """EarthScope GAGE site-metadata rows as (gnss_id, start, stop), dates UTC (site-wide span per row)."""
-    lines = text.splitlines()
-    names = [h.split("[")[0] for h in lines[0].removeprefix("#fields=").split(",")]
-    raw = pd.read_csv(io.StringIO("\n".join(lines[1:])), names=names, dtype=str)
-    return pd.DataFrame({"gnss_id": raw["ID"],
-                         "start": pd.to_datetime(raw["session_start_time"], utc=True, errors="coerce").dt.date,
-                         "stop": pd.to_datetime(raw["session_stop_time"], utc=True, errors="coerce").dt.date}
-                        ).dropna(subset=["start"]).drop_duplicates()
+def gnss_sites(catalog_dir: Path) -> pd.DataFrame:
+    """Operating NCN and NOTA sites in CONUS, one row per four-character ID (``gnss.catalogs``)."""
+    sites, _ = catalogs.load_conus_operating(catalog_dir, since=WINDOW_START)
+    return pd.DataFrame([{"gnss_id": s["id"], "networks": "+".join(s["networks"]), "lat": s["lat"], "lon": s["lon"]}
+                         for s in sites])
 
 
 def site_log_receivers(site: str, log_text: str, snapshot: date) -> pd.DataFrame:
     """NCN site-log receiver installations as (gnss_id, start, stop); an open installation ends at ``snapshot``."""
-    rows = []
-    for block in RECEIVER_SECTION_RE.split(log_text)[1:]:
-        # Each block runs to the end of the file; read only this receiver's own first date lines,
-        # so an open "(CCYY-...)" removal is not replaced by a later antenna section's date.
-        installed = re.search(r"Date Installed\s*:\s*(\S+)", block)
-        removed = re.search(r"Date Removed\s*:\s*(\S+)", block)
-        if installed and re.match(r"\d{4}-\d{2}-\d{2}", installed[1]):
-            closed = removed and re.match(r"\d{4}-\d{2}-\d{2}", removed[1])
-            rows.append({"gnss_id": site, "start": date.fromisoformat(installed[1][:10]),
-                         "stop": date.fromisoformat(removed[1][:10]) if closed else snapshot})
+    rows = [{"gnss_id": site, "start": installed, "stop": removed or snapshot}
+            for installed, removed in catalogs.receiver_dates(log_text) if installed]
     return pd.DataFrame(rows, columns=["gnss_id", "start", "stop"])
 
 
 def gnss_sessions(gnss: pd.DataFrame, catalog_dir: Path, snapshot: date) -> pd.DataFrame:
     """Data-collection spans per GNSS site: EarthScope for NOTA sites, NCN site logs for NCN-only sites."""
-    earthscope = earthscope_sessions((catalog_dir / EARTHSCOPE_CONUS_FILE).read_text())
+    earthscope = (catalogs.earthscope_sites(catalogs.read_earthscope((catalog_dir / catalogs.EARTHSCOPE_CONUS_FILE)
+                                                                     .read_text()))
+                  .rename(columns={"id": "gnss_id", "end": "stop"})[["gnss_id", "start", "stop"]].dropna(subset=["start"]))
     nota_ids = set(gnss.loc[gnss["networks"].str.contains("NOTA"), "gnss_id"])
     frames = [earthscope[earthscope["gnss_id"].isin(nota_ids)].assign(source="EarthScope GAGE session metadata")]
     for site in sorted(set(gnss["gnss_id"]) - nota_ids):
-        path = fetch(NCN_SITE_LOG_URL.format(site=site.lower()), catalog_dir / "ncn_site_logs" / f"{site.lower()}.log.txt",
-                     b"Site Information Form")
-        frames.append(site_log_receivers(site, path.read_text(errors="replace"), snapshot)
+        frames.append(site_log_receivers(site, catalogs.fetch_site_log(site, catalog_dir), snapshot)
                       .assign(source="NCN site log receiver installations"))
     sessions = pd.concat(frames, ignore_index=True)
     sessions["stop"] = sessions["stop"].map(lambda d: min(d, snapshot))
@@ -196,7 +158,6 @@ def main() -> None:
     """Build the CONUS GNSS-ISMN pair table and print tier counts."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--catalog-dir", type=Path, default=Path("data/gnss_station_catalogs/2026-11-12"))
-    parser.add_argument("--boundary-zip", type=Path, default=Path("data/gnss_station_catalogs") / STATE_BOUNDARY_FILE)
     parser.add_argument("--ismn-dir", type=Path, default=Path("data/ismn/2026-11-12"))
     parser.add_argument("--output-dir", type=Path, default=Path("metadata/gnss_ir"))
     parser.add_argument("--config-within-m", type=float, default=200,
@@ -206,7 +167,8 @@ def main() -> None:
     args = parser.parse_args()
 
     snapshot = date.fromisoformat(args.catalog_dir.name)   # catalog directories are named by snapshot date
-    gnss = gnss_sites(args.catalog_dir, conus_polygon(args.boundary_zip))
+    catalogs.fetch(args.catalog_dir)   # NCN list, EarthScope CONUS sites, and the Census zip in the parent dir
+    gnss = gnss_sites(args.catalog_dir)
     inventory, _ = ismn.fetch(args.ismn_dir)
     as_of = ismn.snapshot_date(inventory)
     stations = ismn.conus_stations(inventory)

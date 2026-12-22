@@ -59,6 +59,15 @@ def read(path: Path) -> pd.DataFrame:
     return pd.DataFrame(rows, columns=["date", "vwc_m3_m3", "sigma_m3_m3"])
 
 
+def header_latlon(path: Path) -> tuple[float, float]:
+    """WGS84 latitude and longitude (degrees east, −180..180) from the ``(Lat Lon Ht(m))`` header line."""
+    for line in Path(path).read_text().splitlines():
+        if "(Lat Lon Ht" in line:
+            lat, lon = (float(v) for v in line.lstrip("#").split()[:2])
+            return lat, (lon + 180) % 360 - 180
+    raise ValueError(f"{path}: no (Lat Lon Ht(m)) header line")
+
+
 def _validate(path: Path) -> None:
     """Reject downloads that are not a PBO H2O CSV with a soil-moisture column."""
     if SOIL_MOISTURE_COLUMN not in _columns(Path(path).read_text(errors="replace")):

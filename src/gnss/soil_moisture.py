@@ -33,11 +33,14 @@ phase-to-VWC slope above is an L2C calibration, so VWC from another signal (e.g.
 applies it unvalidated.
 """
 
-from dataclasses import asdict, dataclass
+from contextlib import redirect_stderr, redirect_stdout
+from dataclasses import asdict, dataclass, replace
 from datetime import date
 from importlib.metadata import version
 from importlib.util import find_spec
+import io
 from pathlib import Path
+import re
 import shutil
 import urllib.request
 
@@ -45,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from gnss import archives
-from gnss.diagnostics import VWC_PER_DEGREE
+from gnss.diagnostics import VWC_PER_DEGREE, read_raw_phase
 from gnss.reflectometry import (L2C_FREQUENCY, SNR_FORMAT, _read_arcs, configure_from_header, make_snr,
                                 run_gnssir, snr_path, station_id)
 from gnss.rinex import parse_header, read_header_text
@@ -316,6 +319,55 @@ def level_vwc(site: str, days: list[date], refl_code: Path,
         raise RuntimeError(f"{site}: gnssrefl produced no VWC file at {path}")
     frame = read_vwc(path)
     return frame[frame["date"].isin(use)].reset_index(drop=True)
+
+
+def too_few_tracks(log_text: str) -> bool:
+    """True when gnssrefl's vwc stopped because the site has too few tracks for ``minvalperbin``."""
+    return bool(re.search(r"The code thinks you are using\s+\d+\s+satellite tracks", log_text))
+
+
+def run_site(site: str, networks: list[str], days: list[date], cache_dir: Path, refl_code: Path,
+             settings: VwcSettings = GNSSREFL_DEFAULTS, *, frequency: int = L2C_FREQUENCY, workers: int = 8,
+             translator: str = "gnssrefl", fallback_minvalperbin: int | None = None, log=None,
+             passes_dir: Path | None = None) -> tuple[pd.DataFrame, dict]:
+    """Daily VWC for one site: SNR files, gnssir and phase once (``prepare_snr``, ``prepare_phase``), then
+    ``level_vwc`` and ``daily_se``.
+
+    When gnssrefl stops for too few tracks, leveling is retried at ``fallback_minvalperbin``. Returns daily
+    rows (``date``, ``vwc_m3_m3`` m³/m³, ``vwc_se_m3_m3``, ``n_passes``, ``minvalperbin``; empty when leveling
+    fails) and a note: the ``prepare_snr`` record plus day counts and the track minimum used, or ``error``.
+    SNR and phase failures are raised. gnssrefl output goes to ``log``. With ``passes_dir``, the successful
+    run's per-pass phase (gnssrefl ``raw.phase``) is saved there as ``<site>_passes.csv``.
+    """
+    log = log or io.StringIO()
+    with redirect_stdout(log), redirect_stderr(log):
+        note = prepare_snr(site, networks, days, cache_dir, refl_code, workers, translator, (frequency,))
+        used = prepare_phase(site, days, refl_code, settings, frequency)
+    note["days_with_phase_inputs"] = len(used)
+    raw_phase = Path(refl_code) / "Files" / station_id(site) / "raw.phase"
+    for minval in dict.fromkeys([settings.minvalperbin, fallback_minvalperbin or settings.minvalperbin]):
+        raw_phase.unlink(missing_ok=True)   # gnssrefl appends every attempt; keep only this one's passes
+        buffer = io.StringIO()
+        try:
+            with redirect_stdout(buffer), redirect_stderr(buffer):
+                vwc = level_vwc(site, used, refl_code, replace(settings, minvalperbin=minval), frequency)
+        except RuntimeError as error:
+            log.write(buffer.getvalue())
+            lines = [line.strip() for line in buffer.getvalue().splitlines() if line.strip()]
+            note["error"] = f"{error}; gnssrefl: {lines[-2] if len(lines) > 1 else ''}".strip()
+            if too_few_tracks(buffer.getvalue()):
+                continue
+            return pd.DataFrame(), note
+        log.write(buffer.getvalue())
+        note.pop("error", None)
+        note.update(minvalperbin=minval, days_with_vwc=int(len(vwc)))
+        spread = daily_se(read_passes(output_paths(site, refl_code, frequency)["passes"]))
+        vwc = vwc.join(spread[["vwc_se_m3_m3", "n_passes"]], on="date")
+        if passes_dir is not None and raw_phase.exists():
+            passes_dir.mkdir(parents=True, exist_ok=True)
+            read_raw_phase(raw_phase).to_csv(passes_dir / f"{site}_passes.csv", index=False)
+        return vwc.assign(minvalperbin=minval), note
+    return pd.DataFrame(), note
 
 
 def settings_record(settings: VwcSettings) -> dict:

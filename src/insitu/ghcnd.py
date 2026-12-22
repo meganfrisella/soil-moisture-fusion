@@ -32,13 +32,12 @@ from urllib.request import build_opener
 
 import pandas as pd
 
-from ingest.downloads import copy_response, publish_file
+from ingest.downloads import USER_AGENT, copy_response, publish_file
 
 BASE_URL = 'https://www.ncei.noaa.gov/pub/data/ghcn/daily/'
 DAILY_URL = 'https://www.ncei.noaa.gov/data/global-historical-climatology-network-daily/access/{station}.csv'
 STATIONS_FILE = 'ghcnd-stations.txt'
 INVENTORY_FILE = 'ghcnd-inventory.txt'
-USER_AGENT = 'soil-moisture-fusion/0.1 (research workflow)'
 ELEMENT = 'PRCP'
 # GHCN-Daily network codes (third character of the station ID) seen in the US.
 NETWORKS = {'1': 'CoCoRaHS', 'C': 'COOP', 'W': 'WBAN', 'S': 'SNOTEL', 'R': 'RAWS',

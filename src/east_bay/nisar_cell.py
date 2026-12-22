@@ -21,9 +21,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from nisar.geometry import FORWARD
 from nisar.observations import GRID, grid_definition
-from nisar.points import FILL, RangeFile
+from nisar.points import FILL, RangeFile, acquisition_time, containing_cell
 
 HALF = 25
 LAYERS = {'sm': 'soilMoisture', 'uncertainty': 'soilMoistureUncertainty', 'flag': 'retrievalQualityFlag',
@@ -35,9 +34,7 @@ LAND_COVER = {1: 'tree cover', 2: 'shrubland', 3: 'grassland', 4: 'cropland', 5:
 
 def site_cell(handle, lat, lon):
     """Global EASE-Grid 2.0 (row, column) of the 200 m cell containing (lat, lon), from an open SME2 file."""
-    dx, dy, xo, yo, _, _ = grid_definition(handle[GRID])
-    x, y = FORWARD.transform(lon, lat)
-    return int(round((y - yo) / dy)), int(round((x - xo) / dx))
+    return containing_cell(grid_definition(handle[GRID]), lat, lon)
 
 
 def read_window(handle, row, col, half=HALF):
@@ -55,8 +52,7 @@ def read_window(handle, row, col, half=HALF):
             values[(values == FILL) | (values == -127)] = np.nan
             window[rs.start - r0:rs.stop - r0, cs.start - c0:cs.stop - c0] = values
         out[key] = window
-    when = handle['science/LSAR/identification/zeroDopplerStartTime'][()]
-    out['time_utc'] = np.datetime64(pd.Timestamp(when.decode() if isinstance(when, bytes) else str(when)))
+    out['time_utc'] = acquisition_time(handle).tz_localize(None).to_datetime64()
     return out
 
 

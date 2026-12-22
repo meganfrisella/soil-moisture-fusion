@@ -63,10 +63,10 @@ from shapely.geometry import shape
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
+from gnss.catalogs import NOTA_CLASSES
 from maps.nisar_footprints import cmr_geometry
 from nisar.discovery import search_box
 
-NOTA_CLASSES = ('NOTA Core', 'NOTA Affiliated')
 NAME = 'east_bay_landslides'
 
 

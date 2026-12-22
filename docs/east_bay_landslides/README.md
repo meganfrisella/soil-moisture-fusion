@@ -14,7 +14,7 @@ Tests: `pixi run python -m unittest tests/test_east_bay.py`.
 - `catchments.py`: catchment polygons from USGS ScienceBase `EastBayBound-UTM.zip` (doi:10.5066/P98MVEGI; NAD83 / UTM 10N), MD5-verified, and the buffered study region.
 - `sensors.py`: probe and GNSS catalogs, merged into one site table with record spans and current/historical/unknown status.
 - `nisar_grid.py`: NISAR SME2 200 m EASE-Grid 2.0 cell edges and per-catchment cell counts.
-- `figures.py`: the two static maps.
+- `figures.py`: shared map and time-series style (colours, land context, frame, scale bar, PST axis); each script draws its own figure.
 - `east_bay_balt_network_map.py` and `wbd.py`: the BALT-network probe map, with WBD HUC-12 outlines. It writes `balt_network_probes_map.png`, `balt_network_probes.csv` and `balt_network_sources.json`; see the section below.
 - `east_bay_gnss_ir_config.py`: GNSS-IR screening inputs (current GNSS sites and NISAR SME2 dates over the catchments). With `--screening`, it writes the candidate config from a finished screen.
 - `east_bay_wy2026_figure.py` and `nisar_cell.py`: WY2026 soil moisture at GNSS site P223. It plots SMAP L4 root-zone and surface, GNSS-IR and NISAR SME2 volumetric water content, and daily rain, and writes `wy2026_P223_soil_moisture.png`, `wy2026_P223_series.csv` and `wy2026_P223_summary.json`. See the WY2026 section below.

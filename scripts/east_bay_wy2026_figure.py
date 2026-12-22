@@ -63,13 +63,14 @@ from pathlib import Path
 import sys
 
 import geopandas as gpd
+import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from shapely.geometry import Point
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from east_bay import figures  # noqa: E402
+from east_bay.figures import INK, MUTED, style, time_axis  # noqa: E402
 from east_bay import soil_saturation as sat  # noqa: E402
 from east_bay import nisar_cell  # noqa: E402
 from ingest.downloads import utc_days  # noqa: E402
@@ -111,6 +112,61 @@ def daily_r(a, b):
     """Pearson r (None for fewer than 3 pairs) and n between two daily series on their common UTC days."""
     joined = pd.concat([a, b], axis=1, join='inner').dropna()
     return (round(float(joined.corr().iloc[0, 1]), 2) if len(joined) > 2 else None), len(joined)
+
+
+SERIES_COLORS = {'smap': '#00b894', 'P223': '#257de0'}   # categorical slots 3 and 1 (validated)
+RAIN_COLOR = '#5b6b7a'   # neutral slate: rain has its own panel and axis
+
+
+def rain_panel(ax, rain, label):
+    """Rain bars (mm/day), one per ``rain`` row spanning start..end (naive PST)."""
+    rate = rain['rain_mm'] / ((rain['end'] - rain['start']) / pd.Timedelta(days=1))
+    ax.bar(rain['start'], rate, width=rain['end'] - rain['start'], align='edge', zorder=3, color=RAIN_COLOR, lw=0,
+           label=label)
+    ax.set_ylabel('Rain (mm/day)', color=INK, fontsize=9.5)
+    ax.set_ylim(bottom=0)
+    ax.legend(loc='upper right', fontsize=8, frameon=True, framealpha=0.95, edgecolor='#cccccc')
+
+
+NISAR_COLOR = '#f47230'   # categorical slot 2 (validated with GNSS slot 1 and SMAP slot 3)
+
+
+def site_moisture_figure(site, rootzone, surface, gnss, nisar, rain, start, end, labels, title, note, path):
+    """Two panels on one PST axis at one GNSS site: volumetric water content (m³/m³) and rain (mm/day).
+
+    VWC panel: SMAP L4 root zone (``rootzone``) and surface (``surface``) series, GNSS-IR daily (``gnss``:
+    time_pst, vwc_m3_m3) and NISAR (``nisar``: time_pst, sm_m3m3), as lines without uncertainty. ``rain`` has start, end (naive PST) and rain_mm.
+    ``labels`` maps 'rootzone', 'surface', 'gnss', 'nisar' and 'rain' to legend labels; ``note`` is the footnote.
+    """
+    fig, (vwc_ax, rain_ax) = plt.subplots(2, 1, figsize=(11, 7.4), sharex=True,
+                                          gridspec_kw=dict(height_ratios=[1.6, 0.6], hspace=0.12))
+    for ax in (vwc_ax, rain_ax):
+        style(ax)
+
+    vwc_ax.plot(rootzone.index, rootzone.values, color=SERIES_COLORS['smap'], lw=1.6, zorder=3,
+                label=labels['rootzone'])
+    vwc_ax.plot(surface.index, surface.values, color=SERIES_COLORS['smap'], lw=0.9, ls=(0, (3, 1.5)), zorder=3,
+                label=labels['surface'])
+    rows = gnss[(gnss['time_pst'] >= start) & (gnss['time_pst'] < end)].sort_values('time_pst')
+    segment = (rows['time_pst'].diff() > pd.Timedelta(days=3)).cumsum()
+    for k, (_, part) in enumerate(rows.groupby(segment)):
+        vwc_ax.plot(part['time_pst'], part['vwc_m3_m3'], color=SERIES_COLORS['P223'], lw=1.3, zorder=4,
+                    label=labels['gnss'] if k == 0 else None)
+    shown = nisar[(nisar['time_pst'] >= start) & (nisar['time_pst'] < end)]
+    shown = shown.sort_values('time_pst')
+    vwc_ax.plot(shown['time_pst'], shown['sm_m3m3'], color=NISAR_COLOR, lw=1.3, zorder=5, label=labels['nisar'])
+    vwc_ax.set_ylabel('Volumetric water content (m³/m³)', color=INK, fontsize=9.5)
+    # Headroom above the data holds the legend
+    vwc_ax.set_ylim(0, max(0.45, float(np.nanmax(rows['vwc_m3_m3'].tolist() + [0]))) + 0.18)
+    vwc_ax.legend(loc='upper right', fontsize=8, frameon=True, framealpha=0.95, edgecolor='#cccccc')
+
+    rain_panel(rain_ax, rain, labels['rain'])
+    time_axis(rain_ax, start, end)
+    fig.suptitle(title, fontsize=12, color=INK, y=0.975)
+    fig.text(0.01, 0.012, note, fontsize=7.2, color=MUTED, va='bottom', linespacing=1.4)
+    fig.subplots_adjust(left=0.08, right=0.965, top=0.93, bottom=0.18)
+    fig.savefig(path, dpi=200, facecolor='white')
+    plt.close(fig)
 
 
 def main(argv=None):
@@ -245,7 +301,7 @@ def main(argv=None):
                   nisar=with_r(f'NISAR SME2, recommended ({chosen["distance_m"]:.0f} m away, {chosen["land_cover"]})',
                                'nisar_sme2_recommended'),
                   rain=f'{rain_name} (GHCN-D {args.rain_station}), daily')
-    figures.site_moisture_figure(
+    site_moisture_figure(
         args.site, rootzone, surface, gnss, nisar_ok, rain, WATER_YEAR[0], WATER_YEAR[1], labels,
         f'Soil moisture at GNSS site {args.site} (East Bay Hills), water year 2026', note,
         args.output_dir / f'{stem}_soil_moisture.png')

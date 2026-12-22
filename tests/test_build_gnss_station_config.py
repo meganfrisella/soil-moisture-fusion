@@ -34,13 +34,13 @@ SITE_LOG = """\
 """
 
 EARTHSCOPE = """\
-#fields=ID[type='string'],station_name[type='string'],latitude,longitude,session_stop_time[type='date'],state_prov[type='string'],networks[type='string']
-P001,In WA,47.0,-120.0,2026-11-11T23:59:45Z,Washington,NOTA Core;PBO
-P001,In WA,47.0,-120.0,2026-11-11T23:59:45Z,Washington,NOTA Core;PANGA
-P002,Unlabeled inside,46.0,-121.0,2026-11-11T23:59:45Z,,NOTA Core
-P003,Unlabeled outside,44.0,-121.0,2026-11-11T23:59:45Z,,NOTA Core
-P004,Not NOTA,47.5,-120.5,2026-11-11T23:59:45Z,Washington,PANGA
-P005,Oregon,47.5,-120.5,2026-11-11T23:59:45Z,Oregon,NOTA Core
+#fields=ID[type='string'],station_name[type='string'],latitude,longitude,session_start_time[type='date'],session_stop_time[type='date'],state_prov[type='string'],networks[type='string']
+P001,In WA,47.0,-120.0,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,Washington,NOTA Core;PBO
+P001,In WA,47.0,-120.0,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,Washington,NOTA Core;PANGA
+P002,Unlabeled inside,46.0,-121.0,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,,NOTA Core
+P003,Unlabeled outside,44.0,-121.0,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,,NOTA Core
+P004,Not NOTA,47.5,-120.5,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,Washington,PANGA
+P005,Oregon,47.5,-120.5,2008-01-01T00:00:00Z,2026-11-11T23:59:45Z,Oregon,NOTA Core
 """
 
 

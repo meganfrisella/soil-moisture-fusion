@@ -25,16 +25,13 @@ import json
 from pathlib import Path
 from urllib.request import build_opener
 
-from ingest.downloads import copy_response, publish_file
+from ingest.downloads import USER_AGENT, copy_response, publish_file
 
 STATIONS_URL = 'https://ismn.earth/static/dataviewer/network_station_details.json'
 STATIONS_FILE = 'network_station_details.json'
 GNSS_IR_NETWORKS = frozenset({'PBO_H2O'})
 COSMIC_RAY_NETWORKS = frozenset({'COSMOS'})
 ACTIVE_DAYS = 365
-# ISMN rejects urllib's default User-Agent; a generic client name is sent instead.
-USER_AGENT = 'soil-moisture-fusion/0.1 (research workflow)'
-# South, west, north, east in WGS84 degrees.
 CONUS_BOX = (-125.0, 24.0, -66.5, 49.5)          # (west, south, east, north), WGS84 degrees
 EXCLUDED_BOXES = ((-79.9, 20.0, -70.0, 27.5),)  # Bahamas
 

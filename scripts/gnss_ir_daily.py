@@ -46,66 +46,21 @@ unwrapped L2C phase in degrees, track and epoch IDs).
 """
 
 import argparse
-from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from datetime import date, datetime, timezone
 from importlib.metadata import version
-import io
 import json
 from pathlib import Path
-import re
 import sys
 
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from gnss import diagnostics, reflectometry, soil_moisture  # noqa: E402
+from gnss import reflectometry, soil_moisture  # noqa: E402
 from ingest.downloads import utc_days  # noqa: E402
 
 FALLBACK_MINVALPERBIN = 8
 GNSSTOOLS_RELEASE = "v0.135.0"   # pinned in pixi.toml task install-gnsstools
-
-
-def too_few_tracks(log_text: str) -> bool:
-    """True when gnssrefl's vwc stopped because the site has too few tracks for minvalperbin."""
-    return bool(re.search(r"The code thinks you are using\s+\d+\s+satellite tracks", log_text))
-
-
-def run_site(site: str, networks: list[str], days: list[date], cache_dir: Path, refl_code: Path,
-             settings: soil_moisture.VwcSettings, fallback: int, workers: int, log,
-             translator: str = "gnssrefl", passes_dir: Path | None = None) -> tuple[pd.DataFrame, dict]:
-    """Prepare SNR and phase once, then level; retry with the fallback track minimum if gnssrefl asks.
-
-    With ``passes_dir``, the successful run's per-pass phase (gnssrefl ``raw.phase``) is saved there as CSV.
-    """
-    with redirect_stdout(log), redirect_stderr(log):
-        note = soil_moisture.prepare_snr(site, networks, days, cache_dir, refl_code, workers, translator)
-        used = soil_moisture.prepare_phase(site, days, refl_code, settings)
-    note["days_with_phase_inputs"] = len(used)
-    raw_phase = Path(refl_code) / "Files" / reflectometry.station_id(site) / "raw.phase"
-    for minval in dict.fromkeys([settings.minvalperbin, fallback]):
-        raw_phase.unlink(missing_ok=True)   # gnssrefl appends every attempt; keep only this one's passes
-        buffer = io.StringIO()
-        try:
-            with redirect_stdout(buffer), redirect_stderr(buffer):
-                vwc = soil_moisture.level_vwc(site, used, refl_code, replace(settings, minvalperbin=minval))
-        except RuntimeError as error:
-            log.write(buffer.getvalue())
-            lines = [line.strip() for line in buffer.getvalue().splitlines() if line.strip()]
-            note["error"] = f"{error}; gnssrefl: {lines[-2] if len(lines) > 1 else ''}".strip()
-            if too_few_tracks(buffer.getvalue()):
-                continue
-            return pd.DataFrame(), note
-        log.write(buffer.getvalue())
-        note.pop("error", None)
-        note.update(minvalperbin=minval, days_with_vwc=int(len(vwc)))
-        spread = soil_moisture.daily_se(soil_moisture.read_passes(soil_moisture.output_paths(site, refl_code)["passes"]))
-        vwc = vwc.join(spread[["vwc_se_m3_m3", "n_passes"]], on="date")
-        if passes_dir is not None and raw_phase.exists():
-            passes_dir.mkdir(parents=True, exist_ok=True)
-            diagnostics.read_raw_phase(raw_phase).to_csv(passes_dir / f"{site}_passes.csv", index=False)
-        return vwc.assign(site=site, minvalperbin=minval), note
-    return pd.DataFrame(), note
 
 
 def main() -> None:
@@ -158,9 +113,11 @@ def main() -> None:
             site = station["id"]
             print(f"{site}: {len(days)} days", flush=True)
             try:
-                vwc, note = run_site(site, station["networks"], days, cache_dir, dirs["REFL_CODE"], settings,
-                                     args.fallback_minvalperbin, args.workers, log, args.snr_translator,
-                                     args.output_dir / "passes")
+                vwc, note = soil_moisture.run_site(
+                    site, station["networks"], days, cache_dir, dirs["REFL_CODE"], settings, workers=args.workers,
+                    translator=args.snr_translator, fallback_minvalperbin=args.fallback_minvalperbin, log=log,
+                    passes_dir=args.output_dir / "passes")
+                vwc = vwc.assign(site=site)
             except Exception as error:  # keep processing other sites; record why this one failed
                 vwc, note = pd.DataFrame(), {"error": f"{type(error).__name__}: {error}"}
             note["screening"] = outcomes.get(site, "not screened")

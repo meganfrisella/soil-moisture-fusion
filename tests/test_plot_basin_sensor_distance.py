@@ -9,8 +9,8 @@ from pyproj import Transformer
 from shapely.geometry import box
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / 'src'))
-from basins.proximity import nearest_sensor_km
+sys.path[:0] = [str(ROOT / 'src'), str(ROOT / 'scripts')]
+from plot_basin_sensor_distance import nearest_sensor_km
 
 TO_WGS84 = Transformer.from_crs('EPSG:5070', 'EPSG:4326', always_xy=True)
 

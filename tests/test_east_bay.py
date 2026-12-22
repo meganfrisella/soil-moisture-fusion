@@ -289,16 +289,6 @@ class PboH2oTest(unittest.TestCase):
            '# Date, volumetric_soil_moisture (unit="cm3 cm-3"), vol_soil_moisture_sigma (unit="cm3 cm-3")\n'
            '2016-10-01T12:00:00Z,0.072,\n2016-10-02T12:00:00Z,,\n2016-10-03T12:00:00Z,0.081,0.01\n')
 
-    def test_header_longitude_is_wrapped_to_west_negative(self):
-        """The header's 0–360° east longitude becomes −180..180°."""
-        import tempfile
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / 'p226_v1.csv'
-            path.write_text(self.CSV)
-            lat, lon = soil_saturation.header_latlon(path)
-        self.assertAlmostEqual(lat, 37.336775)
-        self.assertAlmostEqual(lon, 238.174415 - 360)
-
     def test_rows_keep_days_with_soil_moisture_and_sigma_as_se(self):
         """Only days with soil moisture are kept; sigma becomes vwc_se_m3_m3 (NaN when blank)."""
         import tempfile

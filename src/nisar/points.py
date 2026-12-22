@@ -95,17 +95,33 @@ class RangeFile(io.RawIOBase):
         return n
 
 
+def containing_cell(definition, lat: float, lon: float) -> tuple[int, int]:
+    """Global EASE-Grid 2.0 (row, column) of the 200 m cell containing WGS84 (lat, lon), degrees.
+
+    ``definition`` is ``nisar.observations.grid_definition`` of the file's grid.
+    """
+    dx, dy, xo, yo, _, _ = definition
+    x, y = FORWARD.transform(lon, lat)
+    return int(round((y - yo) / dy)), int(round((x - xo) / dx))
+
+
+def acquisition_time(handle) -> pd.Timestamp:
+    """An open SME2 file's ``zeroDopplerStartTime`` as a UTC timestamp."""
+    when = handle["science/LSAR/identification/zeroDopplerStartTime"][()]
+    return pd.Timestamp(when.decode() if isinstance(when, bytes) else str(when)).tz_localize("UTC")
+
+
 def read_cells(handle, sites: dict[str, tuple[float, float]]) -> pd.DataFrame:
     """Values at each site's containing 200 m cell in an open SME2 file (NaN where the site is off the frame)."""
     grid = handle[GRID]
-    dx, dy, xo, yo, rows, cols = grid_definition(grid)
-    when = handle["science/LSAR/identification/zeroDopplerStartTime"][()]
-    when = pd.Timestamp(when.decode() if isinstance(when, bytes) else str(when)).tz_localize("UTC")
+    definition = grid_definition(grid)
+    rows, cols = definition[4], definition[5]
+    when = acquisition_time(handle)
     ident = handle["science/LSAR/identification"]
     out = []
     for site, (lat, lon) in sites.items():
-        x, y = FORWARD.transform(lon, lat)
-        r, c = int(round((y - yo) / dy)) - int(rows[0]), int(round((x - xo) / dx)) - int(cols[0])
+        row, col = containing_cell(definition, lat, lon)
+        r, c = row - int(rows[0]), col - int(cols[0])
         inside = 0 <= r < len(rows) and 0 <= c < len(cols)
         record = {"site": site, "latitude_deg": lat, "longitude_deg": lon, "time_utc": when,
                   "track": int(ident["trackNumber"][()]), "frame": int(ident["frameNumber"][()])}

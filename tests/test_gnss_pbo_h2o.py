@@ -55,6 +55,13 @@ class PboH2oTests(unittest.TestCase):
                 pbo_h2o.fetch("P448", Path(tmp), token=None)
             self.assertFalse((Path(tmp) / "pbo_h2o" / "p448_v1.csv").exists())
 
+    def test_header_longitude_is_wrapped_to_west_negative(self):
+        """The header's 0–360° east longitude becomes −180..180°."""
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "p448_v1.csv"
+            path.write_text(HEADER)
+            self.assertEqual(pbo_h2o.header_latlon(path), (45.9, 239.99 - 360))
+
     def test_product_url_uses_lowercase_letter_directory(self):
         """Archive paths are grouped by the site's first letter, in lowercase."""
         self.assertTrue(pbo_h2o.product_url("P448").endswith("/by_site/p/p448_v1.csv"))

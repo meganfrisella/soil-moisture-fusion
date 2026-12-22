@@ -57,12 +57,60 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from east_bay import catchments as catchment_data  # noqa: E402
-from east_bay import figures  # noqa: E402
+from east_bay.figures import INK, MUTED, style, time_axis  # noqa: E402
 from east_bay import soil_saturation as sat  # noqa: E402
 from gnss import archives  # noqa: E402
 from ingest.downloads import utc_days  # noqa: E402
 
 import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt  # noqa: E402
+
+
+FIG6A_COLORS = {'ground': 'black', 'smap': '#808080'}    # Thomas et al. (2019) Fig. 6a: ground black, satellite grey
+FIG6A_ASPECT = 2070 / 619   # Fig. 6a panel (a) plot area, width / height
+
+
+def saturation_figure(ground, smap, seasons, ground_span, path):
+    """Thomas et al. (2019) Fig. 6a: ground and satellite soil saturation (%) on one PST time axis.
+
+    ``ground`` and ``smap`` are % series indexed by naive PST time. ``ground_span`` is the published BALT1
+    record's (start, end), PST. Line colors follow Thomas Fig. 6a.
+    """
+    start, end = seasons['before'][0], seasons['after'][1]
+    # Plot area width:height of Thomas Fig. 6a's panel (a) (2070 x 619 px in the published figure, ~3.34)
+    width, left, right, top_in, bottom_in = 11, 0.08, 0.965, 0.55, 0.9
+    axes_h = width * (right - left) / FIG6A_ASPECT
+    height = axes_h + top_in + bottom_in
+    fig, top = plt.subplots(figsize=(width, height))
+    style(top)
+
+    top.plot(smap.index, smap.values, color=FIG6A_COLORS['smap'], lw=1.4, zorder=3,
+             label='Satellite: SMAP L4 root zone, 0–100 cm')
+    top.plot(ground.index, ground.values, color=FIG6A_COLORS['ground'], lw=1.4, zorder=4,
+             label='Ground: USGS BALT1, 0.25–1.40 m')
+    top.set_ylim(20, 100)
+    top.set_ylabel('Soil saturation (%)', color=INK, fontsize=9.5)
+    gaps = [(start, ground_span[0]), (ground_span[1], end)]
+    for s, e in gaps:
+        top.axvspan(s, e, ymin=0, ymax=0.06, color='#ececec', lw=0, zorder=1)
+    top.text(gaps[1][0] + (gaps[1][1] - gaps[1][0]) / 2, 22, 'BALT1 not published after 2017-03-31',
+             ha='center', va='bottom', fontsize=8, color=MUTED, zorder=2)
+    top.text(gaps[0][0] + (gaps[0][1] - gaps[0][0]) / 2, 22, 'not\npublished',
+             ha='center', va='bottom', fontsize=7, color=MUTED, linespacing=0.95, zorder=2)
+    # Below the spring recession, clear of both lines and the unpublished-record bar
+    top.legend(loc='lower left', bbox_to_anchor=(0.5, 0.075), fontsize=8.5, frameon=True, framealpha=0.95,
+               edgecolor='#cccccc')
+    time_axis(top, start, end)
+    fig.suptitle('Soil moisture, San Leandro (SL) catchment, water year 2017 '
+                 '(after Thomas et al., 2019, Fig. 6a)', fontsize=12, color=INK, y=0.975)
+    fig.text(0.01, 0.012,
+             'Ground: BALT1 array means / porosity (upslope 0.43, downslope 0.34), 3-hour PST means '
+             '(doi:10.5066/F7M0449D). Satellite: SPL4SMGP v008 sm_rootzone_wetness via gaia-cli,\n'
+             '9 km cells weighted by area inside SL, 3-hour means.', fontsize=7.2,
+             color=MUTED, va='bottom', linespacing=1.4)
+    fig.subplots_adjust(left=left, right=right, top=1 - top_in / height, bottom=bottom_in / height)
+    fig.savefig(path, dpi=200, facecolor='white')
+    plt.close(fig)
 
 
 def main(argv=None):
@@ -146,7 +194,7 @@ def main(argv=None):
         gnss=provenance,
         files=files)
     (args.output_dir / 'saturation_summary.json').write_text(json.dumps(summary, indent=2, default=str) + '\n')
-    figures.saturation_figure(ground, smap, sat.SEASONS, ground_span,
+    saturation_figure(ground, smap, sat.SEASONS, ground_span,
                               args.output_dir / 'thomas_fig6a_wy2017.png')
     print(f'Ground {len(ground)} bins, SMAP {len(smap)} steps, GNSS days: '
           f'{gnss.groupby("site").size().to_dict()}; wrote {args.output_dir}')

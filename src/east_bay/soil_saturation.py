@@ -44,10 +44,8 @@ GPS-IR soil moisture (m³/m³, ~0–5 cm, L2C, vegetation-corrected, leveled by 
 residual soil moisture) and its ``vol_soil_moisture_sigma`` (m³/m³), one value per UTC day, used as is.
 """
 
-from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import replace
 from datetime import date
-import io
 import os
 from pathlib import Path
 
@@ -243,25 +241,16 @@ def gnss_vwc(sites, days, cache_dir, workers, log, signal='l2c', tmin=soil_moist
                 notes[site] = {'error': 'RINEX has no SNR observables', 'snr_observables_by_probe_day': probes}
                 print(f'{site}: skipped ({notes[site]["error"]})', flush=True)
                 continue
-            buffer = io.StringIO()
+            print(f'{site}: SNR, gnssir, phase, vwc for {len(days)} days', flush=True)
             try:
-                print(f'{site}: SNR, gnssir, phase, vwc for {len(days)} days', flush=True)
-                with redirect_stdout(buffer), redirect_stderr(buffer):
-                    notes[site] = soil_moisture.prepare_snr(site, networks, days, cache_dir, dirs['REFL_CODE'], workers,
-                                                            frequencies=(frequency,))
-                    used = soil_moisture.prepare_phase(site, days, dirs['REFL_CODE'], frequency=frequency)
-                    frame = soil_moisture.level_vwc(site, used, dirs['REFL_CODE'], settings, frequency=frequency)
-                    passes = soil_moisture.read_passes(
-                        soil_moisture.output_paths(site, dirs['REFL_CODE'], frequency)['passes'])
+                frame, notes[site] = soil_moisture.run_site(site, networks, days, cache_dir, dirs['REFL_CODE'],
+                                                            settings, frequency=frequency, workers=workers, log=log)
             except (RuntimeError, ValueError) as error:
-                notes.setdefault(site, {})['error'] = str(error)
-                print(f'{site}: no VWC ({error})', flush=True)
+                frame, notes[site] = pd.DataFrame(), {'error': str(error)}
+            if frame.empty:
+                print(f'{site}: no VWC ({notes[site].get("error")})', flush=True)
                 continue
-            finally:
-                log.write(buffer.getvalue())
-            frame = frame.merge(soil_moisture.daily_se(passes)[['n_passes', 'vwc_se_m3_m3']],
-                                left_on='date', right_index=True, how='left')
-            notes[site].update(days_with_vwc=len(frame), signal=f'{label} (gnssrefl code {frequency})',
+            notes[site].update(signal=f'{label} (gnssrefl code {frequency})',
                                settings=soil_moisture.settings_record(settings))
             rows.append(frame.assign(site=site))
             print(f'{site}: {len(frame)} days with VWC', flush=True)
@@ -278,14 +267,15 @@ def pbo_h2o_vwc(sites, cache_dir, token):
     rows, notes = [], {}
     for site in sites:
         try:
-            frame = pbo_h2o.read(pbo_h2o.fetch(site, cache_dir, token))
+            path = pbo_h2o.fetch(site, cache_dir, token)
+            frame = pbo_h2o.read(path)
         except (OSError, RuntimeError, ValueError) as error:
             notes[site] = {'error': f'no PBO H2O file ({error})'}
             continue
         if frame.empty:
             notes[site] = {'error': 'PBO H2O file has no soil-moisture rows'}
             continue
-        lat, lon = header_latlon(pbo_h2o.fetch(site, cache_dir, token))
+        lat, lon = pbo_h2o.header_latlon(path)
         notes[site] = dict(source='PBO H2O release 2.5 (EarthScope)', url=pbo_h2o.product_url(site),
                            latitude_deg=lat, longitude_deg=lon, distance_to_balt1_km=round(distance_km(
                                (lat, lon), BALT1_LATLON), 1),
@@ -293,15 +283,6 @@ def pbo_h2o_vwc(sites, cache_dir, token):
         rows.append(frame.rename(columns={'sigma_m3_m3': 'vwc_se_m3_m3'}).assign(site=site, n_passes=np.nan))
     columns = ['site', 'date', 'vwc_m3_m3', 'vwc_se_m3_m3', 'n_passes']
     return (pd.concat(rows, ignore_index=True)[columns] if rows else pd.DataFrame(columns=columns)), notes
-
-
-def header_latlon(path):
-    """WGS84 latitude and longitude (degrees east, −180..180) from a PBO H2O CSV's ``(Lat Lon Ht(m))`` line."""
-    for line in Path(path).read_text().splitlines():
-        if '(Lat Lon Ht' in line:
-            lat, lon = (float(v) for v in line.lstrip('#').split()[:2])
-            return lat, (lon + 180) % 360 - 180
-    raise ValueError(f'{path}: no (Lat Lon Ht(m)) header line')
 
 
 def distance_km(a, b):

@@ -10,7 +10,8 @@ days). Each config station becomes one ``kind='gnss'`` map feature whose
 ground surface, vegetation and frozen ground are not assessed.
 """
 
-NCN_SITE_LOG = 'https://noaa-cors-pds.s3.amazonaws.com/station_log/{site}.log.txt'
+from gnss.catalogs import NCN_SITE_LOG_URL
+
 CHECK_LABELS = {'signal': 'L2C signal', 'antenna': 'Antenna', 'antenna_height': 'Antenna height',
                 'sampling_interval': 'Sampling interval'}
 
@@ -44,7 +45,7 @@ def gnss_features(config, screening=None):
             rows.append(['Screening error', result.get('error')])
         links = list(sources)
         if 'NCN' in station['networks']:
-            links.insert(0, ['NCN site log', NCN_SITE_LOG.format(site=station['id'].lower())])
+            links.insert(0, ['NCN site log', NCN_SITE_LOG_URL.format(site=station['id'].lower())])
         features.append(dict(
             id=station['id'], name=station.get('name') or station['id'], kind='gnss',
             latitude=float(station['latitude_deg']), longitude=float(station['longitude_deg']),

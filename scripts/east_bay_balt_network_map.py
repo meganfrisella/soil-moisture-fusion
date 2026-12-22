@@ -51,13 +51,15 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import geopandas as gpd
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
 import pandas as pd
 from shapely.geometry import box as box_polygon
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from east_bay import catchments as catchment_data  # noqa: E402
-from east_bay import figures  # noqa: E402
+from east_bay.figures import HALO, INK, LAND, MUTED, WATER, frame, land_polygon, scale_and_north, tint  # noqa: E402
 from east_bay import sensors  # noqa: E402
 from east_bay import wbd  # noqa: E402
 from gnss import catalogs  # noqa: E402
@@ -86,7 +88,7 @@ def read_extra_probes(path):
     missing = set(EXTRA_COLUMNS) - set(table.columns)
     if missing:
         raise ValueError(f'{path} lacks columns {sorted(missing)}')
-    bad = set(table['sensor_type']) - set(figures.PROBE_MARKERS) | set(table['status']) - set(figures.STATUS_FILL)
+    bad = set(table['sensor_type']) - set(PROBE_MARKERS) | set(table['status']) - set(STATUS_FILL)
     if bad:
         raise ValueError(f'{path} has unknown sensor_type/status values {sorted(bad)}')
     rows = []
@@ -162,6 +164,77 @@ def merge_same_sites(probes, distance_m=SAME_SITE_M):
     out = probes.loc[kept].drop(columns='_rank')
     out['also_listed_as'] = ['; '.join(merged.get(k, [])) for k in kept]
     return out
+
+
+PROBE_GROUP_COLORS = {'balt': '#f47230', 'other': '#257de0'}   # categorical slots 2 and 1 (validated)
+PROBE_MARKERS = {'point': '^', 'cosmic-ray': 's'}
+STATUS_FILL = {'current': 'filled', 'historical': 'hollow', 'unknown': 'pale'}
+HUC12_EDGE = '#5e7d96'   # slate blue: the map's only boundary layer, recessive beside the probes
+
+
+def probe_network_map(huc12, bounds, probes, census_zip, path, as_of, buffer_km, label_limit=40):
+    """Write the BALT-network map: WBD HUC-12 outlines and soil-moisture probes over ``bounds`` (EPSG:26910 box).
+
+    ``huc12`` (EPSG:26910) is drawn as subwatershed outlines beneath the probes.
+
+    ``probes`` (GeoDataFrame, EPSG:26910) has ``balt`` (bool), ``sensor_type`` (point | cosmic-ray) and
+    ``status``. Colour marks BALT vs other networks, marker the sensor type and fill the status (filled =
+    current, hollow = historical, pale = unknown). Every probe is labelled when there are at most
+    ``label_limit``; otherwise only BALT sites are.
+    """
+    fig, ax = plt.subplots(figsize=(8.6, 9.0))
+    ax.set_facecolor(WATER)
+    frame(ax, bounds)
+    extent = box_polygon(ax.get_xlim()[0], ax.get_ylim()[0], ax.get_xlim()[1], ax.get_ylim()[1])
+    land_polygon(census_zip, extent).plot(ax=ax, color=LAND, edgecolor='#b9c6cf', linewidth=0.5, zorder=1)
+    huc12.boundary.plot(ax=ax, color=HUC12_EDGE, linewidth=0.7, zorder=3)
+
+    handles = []
+    for group, group_label in (('balt', 'USGS BALT landslide-monitoring site'), ('other', 'Other soil-moisture probe')):
+        for sensor_type, type_label in (('point', ''), ('cosmic-ray', ', cosmic-ray (COSMOS)')):
+            for status, fill in STATUS_FILL.items():
+                subset = probes[(probes['balt'] == (group == 'balt')) & (probes['sensor_type'] == sensor_type)
+                                & (probes['status'] == status)]
+                if subset.empty:
+                    continue
+                color = PROBE_GROUP_COLORS[group]
+                face = {'filled': color, 'hollow': 'white', 'pale': tint(color)}[fill]
+                edge = INK if fill == 'filled' else color
+                ax.scatter(subset.geometry.x, subset.geometry.y, s=90 if group == 'balt' else 55,
+                           marker=PROBE_MARKERS[sensor_type], facecolor=face, edgecolor=edge, linewidth=1.0,
+                           zorder=6 if group == 'balt' else 5)
+                handles.append(Line2D([], [], linestyle='none', marker=PROBE_MARKERS[sensor_type],
+                                      markersize=9 if group == 'balt' else 7.5, markerfacecolor=face,
+                                      markeredgecolor=edge,
+                                      label=f'{group_label}{type_label}, {status} ({len(subset)})'))
+    labelled = probes if len(probes) <= label_limit else probes[probes['balt']]
+    right_edge = ax.get_xlim()[1] - 8_000
+    for site in labelled.itertuples():
+        flip = site.geometry.x > right_edge   # keep labels near the right edge inside the frame
+        ax.annotate(site.label, (site.geometry.x, site.geometry.y), xytext=(-6 if flip else 6, 4),
+                    textcoords='offset points', ha='right' if flip else 'left',
+                    fontsize=10 if site.balt else 8, fontweight='bold' if site.balt else 'normal', color=INK,
+                    path_effects=HALO, zorder=7)
+
+    handles.append(Line2D([], [], color=HUC12_EDGE, linewidth=1.0, label='HUC-12 subwatershed (USGS WBD)'))
+    ax.legend(handles=handles, loc='upper right', fontsize=8.5, frameon=True, framealpha=0.95, edgecolor='#cccccc',
+              borderpad=0.5, labelspacing=0.35, handletextpad=0.6)
+    scale_and_north(ax)
+    ax.set_xlabel('')
+    ax.set_ylabel('')
+    ax.set_title('USGS BALT landslide-monitoring network and nearby soil-moisture probes',
+                 fontsize=10.5, loc='left', color=INK)
+    fig.text(0.02, 0.012,
+             f'NAD83 / UTM zone 10N. Area: BALT sites and the Thomas et al. (2019) East Bay catchments (not drawn), '
+             f'padded {buffer_km:g} km.\nCurrent = record within 365 days of {as_of}; historical = ended earlier; '
+             'unknown = no end date published. BALT status from USGS real-time plots.\n'
+             '* Location estimated from a place name (±1–3 km). '
+             'HUC-12: USGS Watershed Boundary Dataset '
+             '(The National Map). Probe sources and coordinates: balt_network_probes.csv.',
+             fontsize=6.5, color=MUTED, ha='left', va='bottom')
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.96, bottom=0.05)
+    fig.savefig(path, dpi=250, bbox_inches='tight', pad_inches=0.15)
+    plt.close(fig)
 
 
 def main(argv=None):
@@ -247,7 +320,7 @@ def main(argv=None):
                    catalog_requests=list(catalog.responses.values()))
     (args.output_dir / 'balt_network_sources.json').write_text(json.dumps(sources, indent=2, default=str) + '\n')
 
-    figures.probe_network_map(huc12, area.bounds, probes, census_zip,
+    probe_network_map(huc12, area.bounds, probes, census_zip,
                               args.output_dir / 'balt_network_probes_map.png', args.as_of.isoformat(), args.buffer_km)
     counts = probes.groupby(['balt', 'sensor_type', 'status']).size().to_dict()
     print(f'{len(probes)} probes in the area ({counts}); extra rows already in catalogs: {duplicates}; '

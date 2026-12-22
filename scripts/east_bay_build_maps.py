@@ -48,11 +48,18 @@ from pathlib import Path
 import sys
 
 import geopandas as gpd
+import matplotlib.patheffects as effects
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+from matplotlib.patches import Patch, Rectangle
+from shapely.geometry import box
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from east_bay import catchments as catchment_data
-from east_bay import figures
+from east_bay.figures import (CATCHMENT, CRS, HALO, INK, LAND, MUTED, SENSOR_COLORS, SENSOR_MARKERS, WATER,
+                              frame, land_polygon, scale_and_north, tint)
+from east_bay.nisar_grid import POSTING_M, grid_lines
 from east_bay import nisar_grid
 from east_bay import sensors
 from gnss import catalogs
@@ -91,6 +98,146 @@ def apply_screening(sites, candidates):
     sites.loc[current, 'map_group'] = sites.loc[current, 'gnss_ir_screening'].map(
         {'pass': 'pass', 'kept, fails screen': 'kept', 'fails screen': None})
     return sites, sites[sites['map_group'].notna()]
+
+
+# Map groups (``map_group`` column) drawn, in legend order: (sensor, group) -> (legend label, fill style).
+# Other groups (historical GNSS sites, current ones failing the GNSS-IR screen) are not drawn.
+GROUPS = {
+    ('probe', 'current'): ('Current in-situ soil-moisture probe', 'filled'),
+    ('probe', 'historical'): ('Historical in-situ soil-moisture probe', 'hollow'),
+    ('probe', 'unknown'): ('In-situ soil-moisture probe', 'pale'),
+    ('gnss', 'current'): ('Current GNSS site', 'filled'),   # without screening
+    ('gnss', 'pass'): ('Current GNSS site', 'filled'),
+}
+# Catchment-label nudges (metres east, north) away from site labels.
+LABEL_OFFSETS = {'DC': (1_800, -2_000)}
+# Site-label offsets (points east, north) where the default (5, 4) collides; negative east = right-aligned.
+SITE_LABEL_OFFSETS = {'ROCP': (-5, 5)}
+
+
+def catchment_labels(ax, catchments, color=INK, halo=HALO):
+    for code, geometry in zip(catchments['code'], catchments.geometry):
+        point = geometry.representative_point()
+        dx, dy = LABEL_OFFSETS.get(code, (0, 0))
+        ax.text(point.x + dx, point.y + dy, code, ha='center', va='center', fontsize=10, fontweight='bold',
+                color=color, path_effects=halo)
+
+
+def sites_map(catchments, region, sites, census_zip, path, as_of, buffer_km, screened=False, gnss=True):
+    """Write the catchment map with probes and GNSS sites (``sites``: GeoDataFrame in EPSG:26910 with ``map_group``).
+
+    Only ``GROUPS`` are drawn; with ``screened``, the GNSS sites are the current ones passing the GNSS-IR screen.
+    With ``gnss=False`` only the in-situ probes are drawn.
+    """
+    if not gnss:
+        sites = sites[sites['sensor'] == 'probe']
+    fig, ax = plt.subplots(figsize=(7.6, 8.6))
+    ax.set_facecolor(WATER)
+    bounds = region.bounds
+    frame(ax, bounds)
+    extent = box(*ax.get_xlim()[:1], ax.get_ylim()[0], ax.get_xlim()[1], ax.get_ylim()[1])
+    land_polygon(census_zip, extent).plot(ax=ax, color=LAND, edgecolor='#b9c6cf', linewidth=0.5, zorder=1)
+    catchments.plot(ax=ax, facecolor=CATCHMENT, edgecolor=INK, linewidth=0.9, alpha=0.9, zorder=3)
+    catchment_labels(ax, catchments)
+
+    handles = []
+    for (sensor, group), (label, fill) in GROUPS.items():
+        subset = sites[(sites['sensor'] == sensor) & (sites['map_group'] == group)]
+        if subset.empty:
+            continue
+        color = SENSOR_COLORS[sensor]
+        face = {'filled': color, 'hollow': 'white', 'pale': tint(color)}[fill]
+        edge = INK if fill == 'filled' else color
+        size = (70 if sensor == 'probe' else 34) * (2.0 if fill == 'hollow' else 1.0)
+        ax.scatter(subset.geometry.x, subset.geometry.y, s=size, marker=SENSOR_MARKERS[sensor], facecolor=face,
+                   edgecolor=edge, linewidth=1.0, zorder={'hollow': 4, 'pale': 5, 'filled': 6}[fill] + (sensor == 'probe'))
+        handles.append(Line2D([], [], linestyle='none', marker=SENSOR_MARKERS[sensor],
+                              markersize=8 if sensor == 'probe' else 6.5, markerfacecolor=face,
+                              markeredgecolor=edge,
+                              label=f'{label} ({len(subset)})' if sensor == 'gnss' else label))
+    shown = sites[[(s, g) in GROUPS for s, g in zip(sites['sensor'], sites['map_group'])]]
+    for site in shown.itertuples():
+        name = site.id.split('.')[-1] if site.sensor == 'probe' else site.id
+        offset = SITE_LABEL_OFFSETS.get(name, (5, 4))
+        ax.annotate(name, (site.geometry.x, site.geometry.y), xytext=offset, textcoords='offset points',
+                    ha='right' if offset[0] < 0 else 'left',
+                    fontsize=10 if site.sensor == 'gnss' else 11, fontweight='bold' if site.sensor == 'probe' else 'normal',
+                    color=INK, path_effects=HALO, zorder=7)
+
+    handles.append(Patch(facecolor=CATCHMENT, edgecolor=INK, label='Focus catchment (Thomas et al., 2019)'))
+    ax.legend(handles=handles, loc='lower left', bbox_to_anchor=(0.01, 0.15), fontsize=10, frameon=True,
+              framealpha=0.95, edgecolor='#cccccc', borderpad=0.5, labelspacing=0.35, handletextpad=0.6)
+    scale_and_north(ax)
+    ax.set_xlabel('')
+    ax.set_ylabel('')
+    ax.set_title('East Bay Hills focus catchments: in-situ soil-moisture probes' + (' and GNSS sites' if gnss else ''),
+                 fontsize=10.5, loc='left', color=INK)
+    if gnss:
+        note = (f'NAD83 / UTM zone 10N. Current = record within 365 days of {as_of} (NISAR SME2 era) or NCN '
+                '"Operational"; historical GNSS sites not shown.\n'
+                + ('Only GNSS sites passing the GNSS-IR screen are shown.\n' if screened else '')
+                + 'Catchments: Corbett & Collins (2023), doi:10.5066/P98MVEGI. Sites: ISMN, USGS BALT, NRCS AWDB, '
+                'USCRN, AmeriFlux, USGS Water Data,\nNOAA NCN, EarthScope GAGE, Nevada Geodetic Laboratory (sites '
+                f'within {buffer_km:g} km of the catchments; all in sites.csv).')
+    else:
+        note = ('NAD83 / UTM zone 10N. Catchments: Corbett & Collins (2023), doi:10.5066/P98MVEGI.\n'
+                'Probes: ISMN, USGS BALT, NRCS AWDB, USCRN, AmeriFlux, USGS Water Data (probes within '
+                f'{buffer_km:g} km of the catchments; all sites in sites.csv).')
+    fig.text(0.02, 0.012, note, fontsize=6.5, color=MUTED, ha='left', va='bottom')
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.95, bottom=0.09)
+    fig.savefig(path, dpi=250)
+    plt.close(fig)
+
+
+def nisar_grid_map(catchments, path, inset_centre, inset_label, cell_total, inset_half_m=1_500):
+    """Write the Fig. 2c-style map of NISAR SME2 200 m cells over the catchments, with a zoom inset."""
+    union = catchments.union_all()
+    lines = gpd.GeoSeries([grid_lines(union, CRS)], crs=CRS)
+    fig, ax = plt.subplots(figsize=(7.6, 8.6))
+    frame(ax, union.bounds)
+    catchments.plot(ax=ax, facecolor='#6e6e6e', edgecolor='none', zorder=1)
+    lines.plot(ax=ax, color='white', linewidth=0.12, alpha=0.9, zorder=2)
+    catchments.plot(ax=ax, facecolor='none', edgecolor='black', linewidth=1.0, zorder=3)
+    catchment_labels(ax, catchments, color='white', halo=[effects.withStroke(linewidth=2.2, foreground='#333333')])
+
+    cx, cy = inset_centre
+    zoom = box(cx - inset_half_m, cy - inset_half_m, cx + inset_half_m, cy + inset_half_m)
+    ax.add_patch(Rectangle((cx - inset_half_m, cy - inset_half_m), 2 * inset_half_m, 2 * inset_half_m,
+                           facecolor='none', edgecolor='#f2a600', linewidth=1.4, zorder=4))
+    inset = ax.inset_axes([0.68, 0.655, 0.30, 0.30])
+    gpd.GeoSeries([union.intersection(zoom)], crs=CRS).plot(ax=inset, facecolor='#6e6e6e', edgecolor='none')
+    gpd.GeoSeries([grid_lines(zoom, CRS).intersection(union)], crs=CRS).plot(ax=inset, color='white', linewidth=0.8)
+    catchments.boundary.clip(zoom).plot(ax=inset, color='black', linewidth=1.0)
+    inset.scatter([cx], [cy], marker=SENSOR_MARKERS['probe'], s=70, facecolor=SENSOR_COLORS['probe'],
+                  edgecolor=INK, linewidth=0.8, zorder=5)
+    inset.annotate(inset_label, (cx, cy), xytext=(6, 5), textcoords='offset points', fontsize=8,
+                   fontweight='bold', color=INK, path_effects=HALO)
+    inset.set_xlim(cx - inset_half_m, cx + inset_half_m)
+    inset.set_ylim(cy - inset_half_m, cy + inset_half_m)
+    inset.set_aspect('equal')
+    inset.set_facecolor('white')
+    inset.set_xticks([])
+    inset.set_yticks([])
+    for spine in inset.spines.values():
+        spine.set_color('#f2a600')
+        spine.set_linewidth(1.4)
+    inset.set_xlabel('')
+    inset.set_ylabel('')
+    inset.set_title(f'{2 * inset_half_m / 1000:g} × {2 * inset_half_m / 1000:g} km zoom', fontsize=7.5, color=INK, pad=3)
+    ax.indicate_inset_zoom(inset, edgecolor='#f2a600', linewidth=0.8, alpha=0.9)
+
+    scale_and_north(ax)
+    ax.set_xlabel('')
+    ax.set_ylabel('')
+    ax.set_title('NISAR L3 SME2 200 m grid over the East Bay Hills focus catchments', fontsize=10.5, loc='left', color=INK)
+    fig.text(0.02, 0.012,
+             f'White lines: SME2 cell edges on EASE-Grid 2.0 (EPSG:6933), posting {POSTING_M:.3f} m = 1/45 of the '
+             f'SMAP 9 km cell; {cell_total:,} cells have centres inside the catchments.\n'
+             'Drawn in NAD83 / UTM zone 10N; the grid is shown, not SME2 acquisition coverage or valid retrievals.',
+             fontsize=6.5, color=MUTED, ha='left', va='bottom')
+    fig.subplots_adjust(left=0.02, right=0.98, top=0.95, bottom=0.07)
+    fig.savefig(path, dpi=300)
+    plt.close(fig)
 
 
 def main(argv=None):
@@ -146,15 +293,15 @@ def main(argv=None):
     (args.output_dir / 'sources.json').write_text(json.dumps(sources, indent=2) + '\n')
 
     census_zip = args.gnss_catalog_dir.parent / catalogs.STATE_BOUNDARY_FILE
-    figures.sites_map(catchments, region, mapped, census_zip, args.output_dir / 'east_bay_sites_map.png',
+    sites_map(catchments, region, mapped, census_zip, args.output_dir / 'east_bay_sites_map.png',
                       args.as_of.isoformat(), args.buffer_km, screened=candidates is not None)
-    figures.sites_map(catchments, region, mapped, census_zip, args.output_dir / 'east_bay_probes_map.png',
+    sites_map(catchments, region, mapped, census_zip, args.output_dir / 'east_bay_probes_map.png',
                       args.as_of.isoformat(), args.buffer_km, gnss=False)
     probes = sites[sites['sensor'] == 'probe']
     anchor = probes.iloc[0] if len(probes) else None
     centre = (anchor.geometry.x, anchor.geometry.y) if anchor is not None else catchments.union_all().centroid.coords[0]
     label = anchor['id'].split('.')[-1] if anchor is not None else ''
-    figures.nisar_grid_map(catchments, args.output_dir / 'east_bay_nisar_grid_map.png', centre, label,
+    nisar_grid_map(catchments, args.output_dir / 'east_bay_nisar_grid_map.png', centre, label,
                            int(catchments['nisar_200m_cells'].sum()))
 
     counts = sites.groupby(['sensor', 'status']).size()

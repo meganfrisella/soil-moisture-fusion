@@ -1,1 +1,1 @@
-"""Gaged-basin boundaries, attributes and proximity to soil moisture sensors."""
+"""Gaged-basin (GAGES-II) boundaries and attributes."""
