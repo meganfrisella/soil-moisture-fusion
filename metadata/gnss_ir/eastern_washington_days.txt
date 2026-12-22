@@ -1,0 +1,49 @@
+# GNSS-IR screening days for Eastern Washington: UTC calendar dates, one per line.
+# Source: distinct acquisition-start UTC dates of the 138 NISAR SME2 granules selected for the
+# Eastern Washington box in outputs/eastern_washington/sme2_statistics.json (sha256 9db85b322d52e7e10000f607f41b08a16d609603044d8989f2666890db6c97b6),
+# acquisitions 2026-06-17T02:53:18Z to 2026-10-10T12:39:37Z; every date also has SMAP SPL2SMP_E files.
+# A UTC date matches the GNSS daily file containing that acquisition time.
+2026-06-17
+2026-06-19
+2026-06-21
+2026-06-24
+2026-06-26
+2026-06-29
+2026-07-01
+2026-07-03
+2026-07-06
+2026-07-08
+2026-07-11
+2026-07-13
+2026-07-15
+2026-07-18
+2026-07-20
+2026-07-23
+2026-07-25
+2026-07-27
+2026-08-11
+2026-08-13
+2026-08-16
+2026-08-18
+2026-08-20
+2026-08-23
+2026-08-25
+2026-08-28
+2026-08-30
+2026-09-01
+2026-09-04
+2026-09-06
+2026-09-09
+2026-09-11
+2026-09-13
+2026-09-16
+2026-09-18
+2026-09-21
+2026-09-23
+2026-09-25
+2026-09-28
+2026-09-30
+2026-10-03
+2026-10-05
+2026-10-07
+2026-10-10

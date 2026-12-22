@@ -1,0 +1,2494 @@
+{
+  "description": "GNSS-IR suitability screening (signal, antenna, antenna height, sampling interval). gnssir arc QC and gnssrefl's per-track and per-day minimums are applied later by gnssrefl; per-day arc counts are diagnostics only. Ground surface, vegetation and frozen ground not screened.",
+  "station_config": "metadata/gnss_ir/conus_ismn_probe_1000m_stations.json",
+  "sampled_days_rule": "every 14 days from 2026-06-17 through 2026-11-12",
+  "sampled_days_utc": [
+    "2026-06-17",
+    "2026-07-01",
+    "2026-07-15",
+    "2026-07-29",
+    "2026-08-12",
+    "2026-08-26",
+    "2026-09-09",
+    "2026-09-23",
+    "2026-10-07",
+    "2026-10-21",
+    "2026-11-04"
+  ],
+  "thresholds": {
+    "gnssir_settings_for_reflector_height": {
+      "e1": 5.0,
+      "e2": 25.0,
+      "h1": 0.5,
+      "h2": 8.0,
+      "peak2noise": 2.8,
+      "ampl": 5.0,
+      "ediff": 2.0
+    },
+    "frequency": "GPS L2C (gnssrefl code 20)",
+    "antenna_height_rh_range_m": [
+      1.0,
+      3.0
+    ],
+    "max_interval_s": 15.0,
+    "min_nyquist_rh_m": 8.0,
+    "antenna_rule": "IGS rcvr_ant.tab description contains 'choke'",
+    "signal_rule": "RINEX 3 S2L/S2X/S2S or RINEX 2 S2 with non-zero SNR on >= 1 L2C satellite every sampled day; RINEX 2 S2 passes flagged l2c_unverified"
+  },
+  "units": {
+    "rh_m": "metres from antenna phase centre to reflecting surface (refraction-corrected, no PCO/PCV)",
+    "interval_s": "seconds",
+    "fraction": "share of sampled days with data"
+  },
+  "product_priority": [
+    "earthscope_rinex3",
+    "earthscope_reflectometry",
+    "ncn_rinex2",
+    "earthscope_rinex2"
+  ],
+  "software": {
+    "gnssrefl": "4.2.3",
+    "hatanaka": "2.8.1",
+    "orbits": "GPS broadcast navigation (SOPAC) via gnssrefl orb='nav'"
+  },
+  "sources": [
+    {
+      "name": "IGS rcvr_ant.tab",
+      "url": "https://files.igs.org/pub/station/general/rcvr_ant.tab",
+      "sha256": "038e004fe6dbbc3368d10ebff0358e9317cb577466ebdd959801a820441de31c",
+      "access_date": "2026-11-13"
+    }
+  ],
+  "counts": {
+    "antenna_height_fail": 1,
+    "antenna_height_pass": 12,
+    "antenna_pass": 13,
+    "fail": 1,
+    "pass": 12,
+    "sampling_interval_pass": 13,
+    "signal_pass": 13
+  },
+  "stations": [
+    {
+      "id": "COPR",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.80"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.755,
+            "iqr_rh_m": [
+              1.601,
+              1.836
+            ],
+            "n_arcs": 396
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 33.51
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 34
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 30
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 41
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 37
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 39
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 38
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 31
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 34
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 37
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 32
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "COPR00USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 43
+        }
+      }
+    },
+    {
+      "id": "ECSD",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.797,
+            "iqr_rh_m": [
+              1.685,
+              2.008
+            ],
+            "n_arcs": 114
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 32.53
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 10
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 9
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 11
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 9
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 89,
+          "passing_arcs": 3
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 11
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 7
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 5
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 90,
+          "passing_arcs": 19
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 21
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "ECSD00USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 9
+        }
+      }
+    },
+    {
+      "id": "KSU1",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.56,
+            "iqr_rh_m": [
+              1.52,
+              1.62
+            ],
+            "n_arcs": 422
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 32.69
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 37
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 35
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 34
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 33
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 39
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 38
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 39
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 42
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 43
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 43
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "KSU100USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 39
+        }
+      }
+    },
+    {
+      "id": "P020",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c_unverified"
+            ],
+            "l2c_codes": [],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "L2 SNR present every day; RINEX 2 S2 accepted, L2C tracking unverified"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM29659.00"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 2.18,
+            "iqr_rh_m": [
+              2.066,
+              2.25
+            ],
+            "n_arcs": 114
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 30.0,
+            "min_max_resolvable_rh_m": 16.36
+          },
+          "reason": "interval > 15 s; Nyquist RH limit >= 8 m"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "ncn_rinex2",
+          "file": "p0201680.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 13
+        },
+        "2026-07-01": {
+          "source": "ncn_rinex2",
+          "file": "p0201820.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 13
+        },
+        "2026-07-15": {
+          "source": "ncn_rinex2",
+          "file": "p0201960.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 9
+        },
+        "2026-07-29": {
+          "source": "ncn_rinex2",
+          "file": "p0202100.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 9
+        },
+        "2026-08-12": {
+          "source": "ncn_rinex2",
+          "file": "p0202240.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 8
+        },
+        "2026-08-26": {
+          "source": "ncn_rinex2",
+          "file": "p0202380.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 96,
+          "passing_arcs": 8
+        },
+        "2026-09-09": {
+          "source": "ncn_rinex2",
+          "file": "p0202520.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 91,
+          "passing_arcs": 9
+        },
+        "2026-09-23": {
+          "source": "ncn_rinex2",
+          "file": "p0202660.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 92,
+          "passing_arcs": 12
+        },
+        "2026-10-07": {
+          "source": "ncn_rinex2",
+          "file": "p0202800.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 95,
+          "passing_arcs": 10
+        },
+        "2026-10-21": {
+          "source": "ncn_rinex2",
+          "file": "p0202940.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 93,
+          "passing_arcs": 9
+        },
+        "2026-11-04": {
+          "source": "ncn_rinex2",
+          "file": "p0203080.26d.gz",
+          "receiver": "TRIMBLE NETRS",
+          "antenna": "TRM29659.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 91,
+          "passing_arcs": 14
+        }
+      }
+    },
+    {
+      "id": "P171",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c_unverified"
+            ],
+            "l2c_codes": [],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "L2 SNR present every day; RINEX 2 S2 accepted, L2C tracking unverified"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.00"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.758,
+            "iqr_rh_m": [
+              1.605,
+              1.891
+            ],
+            "n_arcs": 262
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 30.0,
+            "min_max_resolvable_rh_m": 16.7
+          },
+          "reason": "interval > 15 s; Nyquist RH limit >= 8 m"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "ncn_rinex2",
+          "file": "p1711680.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 14
+        },
+        "2026-07-01": {
+          "source": "ncn_rinex2",
+          "file": "p1711820.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 23
+        },
+        "2026-07-15": {
+          "source": "ncn_rinex2",
+          "file": "p1711960.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 19
+        },
+        "2026-07-29": {
+          "source": "ncn_rinex2",
+          "file": "p1712100.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 24
+        },
+        "2026-08-12": {
+          "source": "ncn_rinex2",
+          "file": "p1712240.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 27
+        },
+        "2026-08-26": {
+          "source": "ncn_rinex2",
+          "file": "p1712380.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 24
+        },
+        "2026-09-09": {
+          "source": "ncn_rinex2",
+          "file": "p1712520.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 26
+        },
+        "2026-09-23": {
+          "source": "ncn_rinex2",
+          "file": "p1712660.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 23
+        },
+        "2026-10-07": {
+          "source": "ncn_rinex2",
+          "file": "p1712800.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 25
+        },
+        "2026-10-21": {
+          "source": "ncn_rinex2",
+          "file": "p1712940.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 26
+        },
+        "2026-11-04": {
+          "source": "ncn_rinex2",
+          "file": "p1713080.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 31
+        }
+      }
+    },
+    {
+      "id": "P183",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c_unverified"
+            ],
+            "l2c_codes": [],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "L2 SNR present every day; RINEX 2 S2 accepted, L2C tracking unverified"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.80"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 2.09,
+            "iqr_rh_m": [
+              1.74,
+              2.16
+            ],
+            "n_arcs": 355
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 30.0,
+            "min_max_resolvable_rh_m": 16.63
+          },
+          "reason": "interval > 15 s; Nyquist RH limit >= 8 m"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "ncn_rinex2",
+          "file": "p1831680.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 30
+        },
+        "2026-07-01": {
+          "source": "ncn_rinex2",
+          "file": "p1831820.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 32
+        },
+        "2026-07-15": {
+          "source": "ncn_rinex2",
+          "file": "p1831960.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 32
+        },
+        "2026-07-29": {
+          "source": "ncn_rinex2",
+          "file": "p1832100.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 33
+        },
+        "2026-08-12": {
+          "source": "ncn_rinex2",
+          "file": "p1832240.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 31
+        },
+        "2026-08-26": {
+          "source": "ncn_rinex2",
+          "file": "p1832380.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 92,
+          "passing_arcs": 30
+        },
+        "2026-09-09": {
+          "source": "ncn_rinex2",
+          "file": "p1832520.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 36
+        },
+        "2026-09-23": {
+          "source": "ncn_rinex2",
+          "file": "p1832660.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 32
+        },
+        "2026-10-07": {
+          "source": "ncn_rinex2",
+          "file": "p1832800.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 32
+        },
+        "2026-10-21": {
+          "source": "ncn_rinex2",
+          "file": "p1832940.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 33
+        },
+        "2026-11-04": {
+          "source": "ncn_rinex2",
+          "file": "p1833080.26d.gz",
+          "receiver": "TRIMBLE NETR9",
+          "antenna": "TRM59800.80",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 34
+        }
+      }
+    },
+    {
+      "id": "P192",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c",
+              "l2c_unverified"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 10
+          },
+          "reason": "L2 SNR present every day; RINEX 2 S2 accepted, L2C tracking unverified"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.88,
+            "iqr_rh_m": [
+              1.734,
+              1.94
+            ],
+            "n_arcs": 56
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 33.23
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P19200USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 24
+        },
+        "2026-07-01": {
+          "source": null
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "P19200USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 29
+        },
+        "2026-07-29": {
+          "source": null
+        },
+        "2026-08-12": {
+          "source": null
+        },
+        "2026-08-26": {
+          "source": null
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex2",
+          "file": "p1922520.26d.Z",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": null,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 10,
+          "l2c_arcs": 12,
+          "passing_arcs": 3
+        },
+        "2026-09-23": {
+          "source": null
+        },
+        "2026-10-07": {
+          "source": null
+        },
+        "2026-10-21": {
+          "source": null
+        },
+        "2026-11-04": {
+          "source": null
+        }
+      }
+    },
+    {
+      "id": "P341",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c",
+              "l2c_unverified"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "L2 SNR present every day; RINEX 2 S2 accepted, L2C tracking unverified"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.00"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.665,
+            "iqr_rh_m": [
+              1.587,
+              1.736
+            ],
+            "n_arcs": 83
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 30.0,
+            "min_max_resolvable_rh_m": 16.55
+          },
+          "reason": "interval > 15 s; Nyquist RH limit >= 8 m"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 79,
+          "passing_arcs": 9
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 8
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 80,
+          "passing_arcs": 7
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 6
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 80,
+          "passing_arcs": 10
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 7
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 78,
+          "passing_arcs": 7
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 77,
+          "passing_arcs": 5
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 7
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "P34100USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 80,
+          "passing_arcs": 7
+        },
+        "2026-11-04": {
+          "source": "ncn_rinex2",
+          "file": "p3413080.26d.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 30.0,
+          "l2_snr_status": "l2c_unverified",
+          "snr_interval_s": 30.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 10
+        }
+      }
+    },
+    {
+      "id": "P351",
+      "networks": [
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.875,
+            "iqr_rh_m": [
+              1.69,
+              2.01
+            ],
+            "n_arcs": 87
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 32.67
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P35100USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 91,
+          "passing_arcs": 50
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "P35100USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 92,
+          "passing_arcs": 37
+        },
+        "2026-07-15": {
+          "source": null
+        },
+        "2026-07-29": {
+          "source": null
+        },
+        "2026-08-12": {
+          "source": null
+        },
+        "2026-08-26": {
+          "source": null
+        },
+        "2026-09-09": {
+          "source": null
+        },
+        "2026-09-23": {
+          "source": null
+        },
+        "2026-10-07": {
+          "source": null
+        },
+        "2026-10-21": {
+          "source": null
+        },
+        "2026-11-04": {
+          "source": null
+        }
+      }
+    },
+    {
+      "id": "P400",
+      "networks": [
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.57,
+            "iqr_rh_m": [
+              1.035,
+              1.615
+            ],
+            "n_arcs": 27
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 32.71
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 66,
+          "passing_arcs": 7
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 66,
+          "passing_arcs": 3
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 65,
+          "passing_arcs": 1
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 62,
+          "passing_arcs": 2
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 70,
+          "passing_arcs": 2
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 65,
+          "passing_arcs": 1
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 65,
+          "passing_arcs": 2
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 67,
+          "passing_arcs": 3
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 64,
+          "passing_arcs": 2
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 64,
+          "passing_arcs": 3
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "P40000USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 63,
+          "passing_arcs": 1
+        }
+      }
+    },
+    {
+      "id": "P476",
+      "networks": [
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.18,
+            "iqr_rh_m": [
+              1.017,
+              1.314
+            ],
+            "n_arcs": 266
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 33.45
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 21
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 22
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 79,
+          "passing_arcs": 26
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 24
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 23
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 25
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 80,
+          "passing_arcs": 27
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 80,
+          "passing_arcs": 25
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 81,
+          "passing_arcs": 28
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 82,
+          "passing_arcs": 23
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "P47600USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 79,
+          "passing_arcs": 22
+        }
+      }
+    },
+    {
+      "id": "P682",
+      "networks": [
+        "NOTA"
+      ],
+      "overall": "pass",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.00"
+            ],
+            "radomes": [
+              "SCIT"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "pass",
+          "value": {
+            "median_rh_m": 1.601,
+            "iqr_rh_m": [
+              1.344,
+              1.731
+            ],
+            "n_arcs": 316
+          },
+          "reason": "median RH inside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 32.64
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 27
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 26
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 28
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 88,
+          "passing_arcs": 27
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 30
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 90,
+          "passing_arcs": 30
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 29
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 31
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 89,
+          "passing_arcs": 27
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 87,
+          "passing_arcs": 33
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "P68200USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.00",
+          "radome": "SCIT",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 28
+        }
+      }
+    },
+    {
+      "id": "SLID",
+      "networks": [
+        "NOTA"
+      ],
+      "overall": "fail",
+      "checks": {
+        "signal": {
+          "status": "pass",
+          "value": {
+            "l2_snr_status": [
+              "l2c"
+            ],
+            "l2c_codes": [
+              "S2L"
+            ],
+            "min_l2c_satellites_with_data": 27
+          },
+          "reason": "RINEX 3 L2C SNR present on every sampled day"
+        },
+        "antenna": {
+          "status": "pass",
+          "value": {
+            "antenna_types": [
+              "TRM59800.99"
+            ],
+            "radomes": [
+              "SCIS"
+            ]
+          },
+          "reason": "IGS description lists choke rings"
+        },
+        "antenna_height": {
+          "status": "fail",
+          "value": {
+            "median_rh_m": 0.85,
+            "iqr_rh_m": [
+              0.698,
+              1.165
+            ],
+            "n_arcs": 119
+          },
+          "reason": "median RH outside 1.0-3.0 m"
+        },
+        "sampling_interval": {
+          "status": "pass",
+          "value": {
+            "max_interval_s": 15.0,
+            "min_max_resolvable_rh_m": 33.21
+          },
+          "reason": "interval <= 15 s"
+        }
+      },
+      "days": {
+        "2026-06-17": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20261680000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 13
+        },
+        "2026-07-01": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20261820000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 11
+        },
+        "2026-07-15": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20261960000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 84,
+          "passing_arcs": 13
+        },
+        "2026-07-29": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262100000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 11
+        },
+        "2026-08-12": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262240000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 12
+        },
+        "2026-08-26": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262380000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 89,
+          "passing_arcs": 11
+        },
+        "2026-09-09": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262520000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 83,
+          "passing_arcs": 10
+        },
+        "2026-09-23": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262660000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 13
+        },
+        "2026-10-07": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262800000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 86,
+          "passing_arcs": 11
+        },
+        "2026-10-21": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20262940000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 9
+        },
+        "2026-11-04": {
+          "source": "earthscope_rinex3",
+          "file": "SLID00USA_R_20263080000_01D_15S_MO.crx.gz",
+          "receiver": "SEPT POLARX5",
+          "antenna": "TRM59800.99",
+          "radome": "SCIS",
+          "header_interval_s": 15.0,
+          "l2_snr_status": "l2c",
+          "snr_interval_s": 15.0,
+          "l2c_satellites_with_data": 27,
+          "l2c_arcs": 85,
+          "passing_arcs": 5
+        }
+      }
+    }
+  ]
+}

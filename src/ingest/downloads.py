@@ -5,6 +5,7 @@ Imported by the pull scripts; no standalone entry point. Run offline checks with
 """
 
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 from http.client import IncompleteRead
 import os
 from pathlib import Path
@@ -25,6 +26,20 @@ def utc_date_bounds(start_date, end_date):
     if start >= end:
         raise ValueError("START_DATE must not be after END_DATE")
     return start, end
+
+
+def utc_days(start, end, step=1):
+    """Every ``step``-th UTC calendar day (``date``) from ``start`` through ``end`` inclusive."""
+    return [start + timedelta(days=k) for k in range(0, (end - start).days + 1, step)]
+
+
+def md5_file(path):
+    """Hex MD5 of a file, streamed in bounded chunks."""
+    digest = hashlib.md5()
+    with Path(path).open("rb") as source:
+        while chunk := source.read(CHUNK_BYTES):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def copy_response(address, destination, stats=None, opener=None):

@@ -35,11 +35,41 @@ def box_cells(south, west, north, east):
     return np.arange(first_row, last_row + 1), np.arange(first_col, last_col + 1)
 
 
+def containing_cell(lat, lon):
+    """Global (row, column) of the 9 km cell containing a WGS84 point (degrees)."""
+    x, y = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True).transform(lon, lat)
+    return int(np.floor((Y_ORIGIN - y) / CELL_M)), int(np.floor((x - X_ORIGIN) / CELL_M))
+
+
+def index_of_center(axis_m, center_m):
+    """Position on a projected axis (EPSG:6933 metres) whose value is within half a cell of ``center_m``."""
+    offsets = np.abs(np.asarray(axis_m, dtype="float64") - center_m)
+    position = int(np.argmin(offsets))
+    if offsets[position] > CELL_M / 2:
+        raise ValueError(f"no cell centre within half a cell of {center_m:.1f} m")
+    return position
+
+
 def cell_centers(rows, columns):
     """EPSG:6933 centre coordinates for global row and column indices."""
     x = X_ORIGIN + (np.asarray(columns) + 0.5) * CELL_M
     y = Y_ORIGIN - (np.asarray(rows) + 0.5) * CELL_M
     return y, x
+
+
+def cell_edges_wgs84(rows, columns):
+    """WGS84 longitudes of column edges and latitudes of row edges (degrees).
+
+    EPSG:6933 is cylindrical, so every column edge is a meridian and every row
+    edge a parallel; len(columns) + 1 and len(rows) + 1 values, west→east and
+    north→south, for contiguous ascending indices.
+    """
+    to_geo = Transformer.from_crs("EPSG:6933", "EPSG:4326", always_xy=True)
+    x = X_ORIGIN + np.arange(columns[0], columns[-1] + 2) * CELL_M
+    y = Y_ORIGIN - np.arange(rows[0], rows[-1] + 2) * CELL_M
+    lon, _ = to_geo.transform(x, np.zeros_like(x))
+    _, lat = to_geo.transform(np.zeros_like(y), y)
+    return lon, lat
 
 
 def nested_labels(native_y, native_x, rows, columns):

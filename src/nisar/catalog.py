@@ -2,26 +2,30 @@
 
 Acquisition times are UTC. Catalog footprints select possible overlap; numeric
 coverage is checked later from native arrays. Transfers are atomic and verified
-against archive checksums. Earthdata credentials are read only for missing files.
+against archive checksums. Earthdata credentials are read only for missing files;
+``earthdata_token`` gives a bearer token for services that take one (gaia-cli).
 """
 
+import base64
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from fnmatch import fnmatchcase
 import hashlib
 from http.cookiejar import CookieJar
+import json
 import os
 from pathlib import Path
 import re
 from urllib.parse import urlparse
 from urllib.request import (HTTPBasicAuthHandler, HTTPCookieProcessor,
-                            HTTPPasswordMgrWithDefaultRealm, build_opener)
+                            HTTPPasswordMgrWithDefaultRealm, Request, build_opener)
 
 from ingest.downloads import copy_response, publish_file
 
 COLLECTION = "NISAR_L3_SME2_PROVISIONAL_*"
 CMR_URL = "https://cmr.earthdata.nasa.gov/search/granules.umm_json"
 EARTHDATA_URL = "https://urs.earthdata.nasa.gov"
+EARTHDATA_CONFIG = Path("~/.earthdata/config")
 DOWNLOAD_HOST = "nisar.asf.earthdatacloud.nasa.gov"
 TIMEOUT_SECONDS = 120
 CHUNK_BYTES = 1024 * 1024
@@ -77,12 +81,42 @@ def parse_granule(item, collection="NISAR_L3_SME2_PROVISIONAL_*", lower=None, up
     return Granule(filename, start, *pair, links[0], algorithm, checksum["Value"].lower(), item)
 
 
+def earthdata_credentials(config=EARTHDATA_CONFIG):
+    """(user, password) from EARTHDATA_USER/EARTHDATA_PASS, else USER=/PASS= lines in ``config``."""
+    username, password = os.environ.get("EARTHDATA_USER"), os.environ.get("EARTHDATA_PASS")
+    path = Path(config).expanduser()
+    if (not username or not password) and path.exists():
+        values = dict(re.findall(r"^\s*(USER|PASS)\s*=\s*['\"]?([^'\"\n]*?)['\"]?\s*$", path.read_text(), re.M))
+        username, password = values.get("USER"), values.get("PASS")
+    return username, password
+
+
+def earthdata_token(config=EARTHDATA_CONFIG, opener=None):
+    """Earthdata Login user token: EARTHDATA_TOKEN, else the account's own via URS ``find_or_create_token``.
+
+    URS returns an unexpired token of the account (tokens last 60 days) or creates
+    one, authenticated with ``earthdata_credentials``. The token is returned, never
+    stored or printed.
+    """
+    if token := os.environ.get("EARTHDATA_TOKEN"):
+        return token
+    username, password = earthdata_credentials(config)
+    if not username or not password:
+        raise ValueError("Export EARTHDATA_TOKEN, or EARTHDATA_USER and EARTHDATA_PASS, or write USER=/PASS= "
+                         f"lines to {EARTHDATA_CONFIG}")
+    basic = base64.b64encode(f"{username}:{password}".encode()).decode()
+    request = Request(f"{EARTHDATA_URL}/api/users/find_or_create_token", method="POST",
+                      headers={"Authorization": f"Basic {basic}"})
+    with (opener or build_opener()).open(request, timeout=TIMEOUT_SECONDS) as response:
+        return json.load(response)["access_token"]
+
+
 def earthdata_opener():
     """Use NASA's cookie-based login flow, with basic credentials scoped to URS."""
-    username = os.environ.get("EARTHDATA_USER")
-    password = os.environ.get("EARTHDATA_PASS")
+    username, password = earthdata_credentials()
     if not username or not password:
-        raise ValueError("Export EARTHDATA_USER and EARTHDATA_PASS before running the script")
+        raise ValueError("Export EARTHDATA_USER and EARTHDATA_PASS, or write USER=/PASS= lines to "
+                         f"{EARTHDATA_CONFIG}, before running the script")
     passwords = HTTPPasswordMgrWithDefaultRealm()
     passwords.add_password(None, EARTHDATA_URL, username, password)
     return build_opener(HTTPBasicAuthHandler(passwords), HTTPCookieProcessor(CookieJar()))

@@ -43,6 +43,36 @@ class DateTests(unittest.TestCase):
                         module.date_bounds()
 
 
+class EarthdataCredentialTests(unittest.TestCase):
+    def test_environment_wins_and_config_file_is_fallback(self):
+        """EARTHDATA_USER/PASS take precedence; otherwise USER=/PASS= lines in the config file are used."""
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "config"
+            config.write_text("USER=file_user\nPASS='p@ss word'\n")
+            with patch.dict("os.environ", {"EARTHDATA_USER": "env_user", "EARTHDATA_PASS": "env_pass"}):
+                self.assertEqual(catalog.earthdata_credentials(config), ("env_user", "env_pass"))
+            with patch.dict("os.environ", {}, clear=True):
+                self.assertEqual(catalog.earthdata_credentials(config), ("file_user", "p@ss word"))
+                self.assertEqual(catalog.earthdata_credentials(Path(folder) / "missing"), (None, None))
+
+    def test_token_from_environment_else_requested_from_urs_with_basic_auth(self):
+        """EARTHDATA_TOKEN is used as is; otherwise URS find_or_create_token is called with the credentials."""
+        with tempfile.TemporaryDirectory() as folder:
+            config = Path(folder) / "config"
+            config.write_text("USER=u\nPASS=p\n")
+            with patch.dict("os.environ", {"EARTHDATA_TOKEN": "env-token"}, clear=True):
+                self.assertEqual(catalog.earthdata_token(config), "env-token")
+            opener = Mock()
+            opener.open.return_value.__enter__ = lambda self: io.BytesIO(b'{"access_token": "urs-token"}')
+            opener.open.return_value.__exit__ = lambda *args: None
+            with patch.dict("os.environ", {}, clear=True):
+                self.assertEqual(catalog.earthdata_token(config, opener=opener), "urs-token")
+            request = opener.open.call_args.args[0]
+            self.assertTrue(request.full_url.endswith("/api/users/find_or_create_token"))
+            self.assertEqual(request.get_method(), "POST")
+            self.assertEqual(request.get_header("Authorization"), "Basic dTpw")
+
+
 class StorageTests(unittest.TestCase):
     def test_transport_detects_short_body_and_non_200_response(self):
         """Reject response bodies shorter than Content-Length and HTTP statuses other than 200."""

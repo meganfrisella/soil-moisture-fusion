@@ -1,0 +1,550 @@
+{
+  "description": "GNSS-IR evaluation candidates, PER_CLASS per land-cover/climate/soil class plus anchors; built by scripts/select_gnss_eval_sites.py. Not yet screened for GNSS-IR.",
+  "catalog_snapshot": "2026-11-12",
+  "rules": {
+    "max_developed_share": 0.2,
+    "min_mode_share": 0.5,
+    "nlcd_window_m": 150,
+    "snow": "no Apr-Oct month with SWE > 10.0 mm",
+    "classes": {
+      "desert_shrubland": "Hot desert shrubland, sandy (Southwest)",
+      "shortgrass_steppe": "Semi-arid shortgrass steppe (High Plains)",
+      "mixed_grass_prairie": "Subhumid mixed-grass prairie (Great Plains)",
+      "corn_belt_cropland": "Humid cropland (Corn Belt)",
+      "southeast_pasture": "Humid subtropical pasture/grass (Southeast)",
+      "northeast_pasture": "Humid continental pasture/grass (Mid-Atlantic, Upper Midwest)"
+    },
+    "anchors": {
+      "COPR": "Mediterranean coastal shrub/grass (California)",
+      "KSU1": "Tallgrass prairie, silty clay loam (Kansas)"
+    }
+  },
+  "sources": {
+    "land_cover": "Annual NLCD 2025 Collection 1 v2 land cover (30 m)",
+    "soil": "SOLUS100 v1 sandtotal/claytotal at 5 cm (100 m)",
+    "climate": "TerraClimate 1991-2020 climatology (ppt, pet, swe; 1/24 degree)"
+  },
+  "units": {
+    "latitude_deg/longitude_deg": "WGS84 degrees, east-positive longitude",
+    "sand_pct/clay_pct": "% by mass",
+    "ppt_mm_yr/pet_mm_yr": "mm per year (1991-2020 mean)",
+    "aridity_index": "annual P / annual PET (dimensionless)",
+    "nlcd_mode_share/developed_share": "fraction of the 150 m window"
+  },
+  "stations": [
+    {
+      "id": "BMHL",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 34.2514443,
+      "longitude_deg": -116.0529802,
+      "eval_class": "desert_shrubland",
+      "eval_class_label": "Hot desert shrubland, sandy (Southwest)",
+      "rank_in_class": 1,
+      "nlcd_mode": 52,
+      "nlcd_mode_name": "shrub/scrub",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 72.0,
+      "clay_pct": 8.0,
+      "ppt_mm_yr": 113.0,
+      "pet_mm_yr": 2155.0,
+      "aridity_index": 0.052
+    },
+    {
+      "id": "GMPK",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 33.0510842,
+      "longitude_deg": -114.8273471,
+      "eval_class": "desert_shrubland",
+      "eval_class_label": "Hot desert shrubland, sandy (Southwest)",
+      "rank_in_class": 2,
+      "nlcd_mode": 52,
+      "nlcd_mode_name": "shrub/scrub",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 65.0,
+      "clay_pct": 12.0,
+      "ppt_mm_yr": 96.8,
+      "pet_mm_yr": 2045.9,
+      "aridity_index": 0.047
+    },
+    {
+      "id": "GNPS",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 34.3085554,
+      "longitude_deg": -114.1894519,
+      "eval_class": "desert_shrubland",
+      "eval_class_label": "Hot desert shrubland, sandy (Southwest)",
+      "rank_in_class": 3,
+      "nlcd_mode": 52,
+      "nlcd_mode_name": "shrub/scrub",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 68.0,
+      "clay_pct": 10.0,
+      "ppt_mm_yr": 134.1,
+      "pet_mm_yr": 2227.7,
+      "aridity_index": 0.06
+    },
+    {
+      "id": "P008",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 36.1428204,
+      "longitude_deg": -111.1300497,
+      "eval_class": "desert_shrubland",
+      "eval_class_label": "Hot desert shrubland, sandy (Southwest)",
+      "rank_in_class": 4,
+      "nlcd_mode": 52,
+      "nlcd_mode_name": "shrub/scrub",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 72.0,
+      "clay_pct": 14.0,
+      "ppt_mm_yr": 138.8,
+      "pet_mm_yr": 1526.0,
+      "aridity_index": 0.091
+    },
+    {
+      "id": "P040",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 38.0714985,
+      "longitude_deg": -102.6869813,
+      "eval_class": "shortgrass_steppe",
+      "eval_class_label": "Semi-arid shortgrass steppe (High Plains)",
+      "rank_in_class": 1,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 47.0,
+      "clay_pct": 19.0,
+      "ppt_mm_yr": 319.2,
+      "pet_mm_yr": 1530.3,
+      "aridity_index": 0.209
+    },
+    {
+      "id": "P044",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 40.1717901,
+      "longitude_deg": -103.2224863,
+      "eval_class": "shortgrass_steppe",
+      "eval_class_label": "Semi-arid shortgrass steppe (High Plains)",
+      "rank_in_class": 2,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 52.0,
+      "clay_pct": 16.0,
+      "ppt_mm_yr": 348.9,
+      "pet_mm_yr": 1317.6,
+      "aridity_index": 0.265
+    },
+    {
+      "id": "P052",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 47.3747353,
+      "longitude_deg": -107.0186796,
+      "eval_class": "shortgrass_steppe",
+      "eval_class_label": "Semi-arid shortgrass steppe (High Plains)",
+      "rank_in_class": 3,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 26.0,
+      "clay_pct": 26.0,
+      "ppt_mm_yr": 338.3,
+      "pet_mm_yr": 1024.7,
+      "aridity_index": 0.33
+    },
+    {
+      "id": "TMG2",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 40.1299593,
+      "longitude_deg": -105.2330697,
+      "eval_class": "shortgrass_steppe",
+      "eval_class_label": "Semi-arid shortgrass steppe (High Plains)",
+      "rank_in_class": 4,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 0.88,
+      "developed_share": 0.0,
+      "sand_pct": 51.0,
+      "clay_pct": 21.0,
+      "ppt_mm_yr": 395.8,
+      "pet_mm_yr": 1258.0,
+      "aridity_index": 0.315
+    },
+    {
+      "id": "P802",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 46.5575514,
+      "longitude_deg": -100.6234127,
+      "eval_class": "mixed_grass_prairie",
+      "eval_class_label": "Subhumid mixed-grass prairie (Great Plains)",
+      "rank_in_class": 1,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 49.0,
+      "clay_pct": 19.0,
+      "ppt_mm_yr": 438.5,
+      "pet_mm_yr": 884.4,
+      "aridity_index": 0.496
+    },
+    {
+      "id": "WMOK",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 34.7378932,
+      "longitude_deg": -98.7805268,
+      "eval_class": "mixed_grass_prairie",
+      "eval_class_label": "Subhumid mixed-grass prairie (Great Plains)",
+      "rank_in_class": 2,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 37.0,
+      "clay_pct": 23.0,
+      "ppt_mm_yr": 709.3,
+      "pet_mm_yr": 1605.5,
+      "aridity_index": 0.442
+    },
+    {
+      "id": "P043",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 43.8811451,
+      "longitude_deg": -104.1857053,
+      "eval_class": "mixed_grass_prairie",
+      "eval_class_label": "Subhumid mixed-grass prairie (Great Plains)",
+      "rank_in_class": 3,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 0.68,
+      "developed_share": 0.0,
+      "sand_pct": 44.0,
+      "clay_pct": 21.0,
+      "ppt_mm_yr": 415.6,
+      "pet_mm_yr": 1027.0,
+      "aridity_index": 0.405
+    },
+    {
+      "id": "MNHD",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 44.458892,
+      "longitude_deg": -96.4355034,
+      "eval_class": "corn_belt_cropland",
+      "eval_class_label": "Humid cropland (Corn Belt)",
+      "rank_in_class": 1,
+      "nlcd_mode": 82,
+      "nlcd_mode_name": "cultivated crops",
+      "nlcd_mode_share": 0.76,
+      "developed_share": 0.0,
+      "sand_pct": 22.0,
+      "clay_pct": 28.0,
+      "ppt_mm_yr": 654.6,
+      "pet_mm_yr": 814.6,
+      "aridity_index": 0.804
+    },
+    {
+      "id": "P775",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 40.4753911,
+      "longitude_deg": -86.9920884,
+      "eval_class": "corn_belt_cropland",
+      "eval_class_label": "Humid cropland (Corn Belt)",
+      "rank_in_class": 2,
+      "nlcd_mode": 82,
+      "nlcd_mode_name": "cultivated crops",
+      "nlcd_mode_share": 0.6,
+      "developed_share": 0.08,
+      "sand_pct": 11.0,
+      "clay_pct": 24.0,
+      "ppt_mm_yr": 945.0,
+      "pet_mm_yr": 879.7,
+      "aridity_index": 1.074
+    },
+    {
+      "id": "MNJF",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 44.0835641,
+      "longitude_deg": -95.119979,
+      "eval_class": "corn_belt_cropland",
+      "eval_class_label": "Humid cropland (Corn Belt)",
+      "rank_in_class": 3,
+      "nlcd_mode": 82,
+      "nlcd_mode_name": "cultivated crops",
+      "nlcd_mode_share": 0.8,
+      "developed_share": 0.2,
+      "sand_pct": 32.0,
+      "clay_pct": 31.0,
+      "ppt_mm_yr": 715.0,
+      "pet_mm_yr": 820.0,
+      "aridity_index": 0.872
+    },
+    {
+      "id": "MNRT",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 46.4905093,
+      "longitude_deg": -96.2912824,
+      "eval_class": "corn_belt_cropland",
+      "eval_class_label": "Humid cropland (Corn Belt)",
+      "rank_in_class": 4,
+      "nlcd_mode": 82,
+      "nlcd_mode_name": "cultivated crops",
+      "nlcd_mode_share": 0.72,
+      "developed_share": 0.2,
+      "sand_pct": 35.0,
+      "clay_pct": 25.0,
+      "ppt_mm_yr": 611.1,
+      "pet_mm_yr": 766.0,
+      "aridity_index": 0.798
+    },
+    {
+      "id": "P804",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 32.963288,
+      "longitude_deg": -84.225756,
+      "eval_class": "southeast_pasture",
+      "eval_class_label": "Humid subtropical pasture/grass (Southeast)",
+      "rank_in_class": 1,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 58.0,
+      "clay_pct": 19.0,
+      "ppt_mm_yr": 1312.9,
+      "pet_mm_yr": 1188.4,
+      "aridity_index": 1.105
+    },
+    {
+      "id": "NCFW",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 36.5136,
+      "longitude_deg": -81.0953,
+      "eval_class": "southeast_pasture",
+      "eval_class_label": "Humid subtropical pasture/grass (Southeast)",
+      "rank_in_class": 2,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 43.0,
+      "clay_pct": 17.0,
+      "ppt_mm_yr": 1207.5,
+      "pet_mm_yr": 914.2,
+      "aridity_index": 1.321
+    },
+    {
+      "id": "NCHW",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 36.4866,
+      "longitude_deg": -81.1054,
+      "eval_class": "southeast_pasture",
+      "eval_class_label": "Humid subtropical pasture/grass (Southeast)",
+      "rank_in_class": 3,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 0.96,
+      "developed_share": 0.0,
+      "sand_pct": 45.0,
+      "clay_pct": 16.0,
+      "ppt_mm_yr": 1230.9,
+      "pet_mm_yr": 914.5,
+      "aridity_index": 1.346
+    },
+    {
+      "id": "NCJL",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 35.7812569,
+      "longitude_deg": -79.0344309,
+      "eval_class": "southeast_pasture",
+      "eval_class_label": "Humid subtropical pasture/grass (Southeast)",
+      "rank_in_class": 4,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 0.96,
+      "developed_share": 0.0,
+      "sand_pct": 52.0,
+      "clay_pct": 15.0,
+      "ppt_mm_yr": 1145.8,
+      "pet_mm_yr": 1113.2,
+      "aridity_index": 1.029
+    },
+    {
+      "id": "CORB",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 38.202183,
+      "longitude_deg": -77.3734982,
+      "eval_class": "northeast_pasture",
+      "eval_class_label": "Humid continental pasture/grass (Mid-Atlantic, Upper Midwest)",
+      "rank_in_class": 1,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 62.0,
+      "clay_pct": 13.0,
+      "ppt_mm_yr": 1093.5,
+      "pet_mm_yr": 1013.7,
+      "aridity_index": 1.079
+    },
+    {
+      "id": "WBRF",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 44.3574605,
+      "longitude_deg": -90.6561409,
+      "eval_class": "northeast_pasture",
+      "eval_class_label": "Humid continental pasture/grass (Mid-Atlantic, Upper Midwest)",
+      "rank_in_class": 2,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 1.0,
+      "developed_share": 0.0,
+      "sand_pct": 89.0,
+      "clay_pct": 3.0,
+      "ppt_mm_yr": 837.0,
+      "pet_mm_yr": 702.6,
+      "aridity_index": 1.191
+    },
+    {
+      "id": "JFWS",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 42.9142714,
+      "longitude_deg": -90.2481088,
+      "eval_class": "northeast_pasture",
+      "eval_class_label": "Humid continental pasture/grass (Mid-Atlantic, Upper Midwest)",
+      "rank_in_class": 3,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 0.52,
+      "developed_share": 0.0,
+      "sand_pct": 11.0,
+      "clay_pct": 20.0,
+      "ppt_mm_yr": 871.6,
+      "pet_mm_yr": 760.4,
+      "aridity_index": 1.146
+    },
+    {
+      "id": "MIHD",
+      "networks": [
+        "NCN"
+      ],
+      "latitude_deg": 41.8888211,
+      "longitude_deg": -84.6163448,
+      "eval_class": "northeast_pasture",
+      "eval_class_label": "Humid continental pasture/grass (Mid-Atlantic, Upper Midwest)",
+      "rank_in_class": 4,
+      "nlcd_mode": 81,
+      "nlcd_mode_name": "pasture/hay",
+      "nlcd_mode_share": 0.8,
+      "developed_share": 0.12,
+      "sand_pct": 58.0,
+      "clay_pct": 16.0,
+      "ppt_mm_yr": 929.8,
+      "pet_mm_yr": 784.6,
+      "aridity_index": 1.185
+    },
+    {
+      "id": "COPR",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 34.4149095,
+      "longitude_deg": -119.8795307,
+      "eval_class": "mediterranean_shrub_grass",
+      "eval_class_label": "Mediterranean coastal shrub/grass (California)",
+      "rank_in_class": 1,
+      "nlcd_mode": 52,
+      "nlcd_mode_name": "shrub/scrub",
+      "nlcd_mode_share": 0.8,
+      "developed_share": 0.0,
+      "sand_pct": 47.0,
+      "clay_pct": 23.0,
+      "ppt_mm_yr": 396.5,
+      "pet_mm_yr": 1258.2,
+      "aridity_index": 0.315
+    },
+    {
+      "id": "KSU1",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 39.1007499,
+      "longitude_deg": -96.6094826,
+      "eval_class": "tallgrass_prairie",
+      "eval_class_label": "Tallgrass prairie, silty clay loam (Kansas)",
+      "rank_in_class": 1,
+      "nlcd_mode": 71,
+      "nlcd_mode_name": "grassland/herbaceous",
+      "nlcd_mode_share": 0.96,
+      "developed_share": 0.04,
+      "sand_pct": 7.0,
+      "clay_pct": 32.0,
+      "ppt_mm_yr": 848.0,
+      "pet_mm_yr": 1201.0,
+      "aridity_index": 0.706
+    }
+  ]
+}

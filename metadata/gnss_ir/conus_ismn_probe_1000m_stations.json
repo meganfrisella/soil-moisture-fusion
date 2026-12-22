@@ -1,0 +1,315 @@
+{
+  "description": "Operating CONUS NCN/NOTA GNSS sites within 1000 m (WGS84 geodesic) of an ISMN soil-moisture station of kind probe; built by scripts/find_gnss_ismn_pairs.py.",
+  "ismn_snapshot": "2026-11-11",
+  "selection_rule": {
+    "NCN": "status Operational",
+    "NOTA": "session_stop on/after 2026-06-17",
+    "ismn": "insitu.ismn.conus_stations; active = soil-moisture record within 365 days of snapshot"
+  },
+  "not_checked": [
+    "NCN site-log removal dates",
+    "RINEX file availability",
+    "L2C tracking",
+    "receiver/antenna history",
+    "reflection-zone suitability"
+  ],
+  "units": {
+    "latitude_deg": "WGS84 decimal degrees, north positive",
+    "longitude_deg": "WGS84 decimal degrees, east positive",
+    "distance_m": "geodesic metres"
+  },
+  "stations": [
+    {
+      "id": "COPR",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 34.4149095,
+      "longitude_deg": -119.8795307,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2014,
+          "name": "Santa_Barbara_11_W",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 90.0,
+          "overlap_start": "2011-04-30",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 5675
+        }
+      ]
+    },
+    {
+      "id": "ECSD",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 43.7336993,
+      "longitude_deg": -96.6140094,
+      "ismn_within_m": [
+        {
+          "network": "SCAN",
+          "station_id": 5078,
+          "name": "Eros Data Center",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 518.6,
+          "overlap_start": "2006-08-29",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 7380
+        },
+        {
+          "network": "USCRN",
+          "station_id": 2095,
+          "name": "Sioux_Falls_14_NNE",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 667.4,
+          "overlap_start": "2010-08-15",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 5933
+        }
+      ]
+    },
+    {
+      "id": "KSU1",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 39.1007499,
+      "longitude_deg": -96.6094826,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2036,
+          "name": "Manhattan_6_SSW",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 218.2,
+          "overlap_start": "2009-08-02",
+          "overlap_end": "2026-11-09",
+          "overlap_days": 6309
+        }
+      ]
+    },
+    {
+      "id": "P020",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 47.0022075,
+      "longitude_deg": -118.5657722,
+      "ismn_within_m": [
+        {
+          "network": "SCAN",
+          "station_id": 5037,
+          "name": "Lind #1",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 254.7,
+          "overlap_start": "2004-06-16",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 8184
+        }
+      ]
+    },
+    {
+      "id": "P171",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 36.4855264,
+      "longitude_deg": -121.7925237,
+      "ismn_within_m": [
+        {
+          "network": "CW3E",
+          "station_id": 4970,
+          "name": "Santa Lucia Conservatory",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 139.0,
+          "overlap_start": "2023-06-30",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 1231
+        }
+      ]
+    },
+    {
+      "id": "P183",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 38.3136649,
+      "longitude_deg": -123.0688919,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2010,
+          "name": "Bodega_6_WSW",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 940.9,
+          "overlap_start": "2011-09-17",
+          "overlap_end": "2026-04-09",
+          "overlap_days": 5319
+        }
+      ]
+    },
+    {
+      "id": "P192",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 39.3197279,
+      "longitude_deg": -123.1051929,
+      "ismn_within_m": [
+        {
+          "network": "CW3E",
+          "station_id": 4956,
+          "name": "Potter Valley Central",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 243.3,
+          "overlap_start": "2023-06-20",
+          "overlap_end": "2026-06-15",
+          "overlap_days": 1092
+        }
+      ]
+    },
+    {
+      "id": "P341",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "latitude_deg": 40.6506557,
+      "longitude_deg": -122.6069032,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2013,
+          "name": "Redding_12_WNW",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 10.0,
+          "overlap_start": "2011-09-16",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 5536
+        }
+      ]
+    },
+    {
+      "id": "P351",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 43.8744,
+      "longitude_deg": -114.7192,
+      "ismn_within_m": [
+        {
+          "network": "SNOTEL",
+          "station_id": 6014,
+          "name": "Galena Summit",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 452.1,
+          "overlap_start": "2010-07-27",
+          "overlap_end": "2026-07-14",
+          "overlap_days": 5832
+        }
+      ]
+    },
+    {
+      "id": "P400",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 47.5133,
+      "longitude_deg": -123.8124,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2109,
+          "name": "Quinault_4_NE",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 73.2,
+          "overlap_start": "2011-10-01",
+          "overlap_end": "2026-11-05",
+          "overlap_days": 5515
+        }
+      ]
+    },
+    {
+      "id": "P476",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 33.4396,
+      "longitude_deg": -117.1897,
+      "ismn_within_m": [
+        {
+          "network": "USCRN",
+          "station_id": 2011,
+          "name": "Fallbrook_5_NE",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 78.8,
+          "overlap_start": "2010-04-08",
+          "overlap_end": "2026-11-11",
+          "overlap_days": 6062
+        }
+      ]
+    },
+    {
+      "id": "P682",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 42.5033,
+      "longitude_deg": -110.9075,
+      "ismn_within_m": [
+        {
+          "network": "SNOTEL",
+          "station_id": 6131,
+          "name": "Salt River Summit",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 506.5,
+          "overlap_start": "2011-07-13",
+          "overlap_end": "2026-11-10",
+          "overlap_days": 5600
+        }
+      ]
+    },
+    {
+      "id": "SLID",
+      "networks": [
+        "NOTA"
+      ],
+      "latitude_deg": 39.3143,
+      "longitude_deg": -119.8843,
+      "ismn_within_m": [
+        {
+          "network": "SNOTEL",
+          "station_id": 6097,
+          "name": "Mt Rose Ski Area",
+          "kind": "probe",
+          "active": true,
+          "distance_m": 913.4,
+          "overlap_start": "2005-10-03",
+          "overlap_end": "2026-11-10",
+          "overlap_days": 7709
+        }
+      ]
+    }
+  ]
+}

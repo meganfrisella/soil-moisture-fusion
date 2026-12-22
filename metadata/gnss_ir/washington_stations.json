@@ -1,0 +1,2092 @@
+{
+  "description": "NOAA CORS Network (NCN) and NOTA GNSS sites in Washington State with metadata indicating operation during the study window.",
+  "region": "Washington State, by each network's own state attribute; Census boundary where the label is blank",
+  "window": {
+    "start": "2026-06-17",
+    "end": "2026-11-12",
+    "time_standard": "UTC dates"
+  },
+  "selection_rule": {
+    "NCN": "status Operational; or latest site-log receiver Date Removed on/after window start",
+    "NOTA": "EarthScope networks include 'NOTA Core' or 'NOTA Affiliated' and site session_stop_time on/after window start",
+    "combined": "listed if active under either network's rule"
+  },
+  "not_checked": [
+    "RINEX file availability in window",
+    "L2C tracking",
+    "receiver/antenna history",
+    "reflection-zone suitability"
+  ],
+  "data_distribution": {
+    "NCN": "NOAA NODD s3://noaa-cors-pds rinex/YYYY/DDD/ssss/ (anonymous; RINEX 2, 30 s after 30 days)",
+    "NOTA": "EarthScope GAGE archive https://data.earthscope.org/archive/gnss/ (EarthScope token required; RINEX 2 and 3, 15 s); mirrored in part at SOPAC Garner"
+  },
+  "units": {
+    "latitude_deg": "decimal degrees, north positive",
+    "longitude_deg": "decimal degrees, east positive",
+    "ellipsoidal_height_m": "metres above GRS80 ellipsoid at the antenna reference point"
+  },
+  "sources": [
+    {
+      "name": "NOAA NCN ITRF2020 geodetic coordinates and site status",
+      "url": "https://noaa-cors-pds.s3.amazonaws.com/coord/coord_20/itrf2020_geo.comp.txt",
+      "snapshot_date": "2026-11-12",
+      "sha256": "eb4c9e689dbd070bafa38ad677b843963f6c441c9a78bf4b8b90f3d9cb32c7fd"
+    },
+    {
+      "name": "EarthScope GAGE site metadata (Washington bounding box)",
+      "url": "https://web-services.unavco.org/gps/metadata/sites/v1?minlatitude=45.4&maxlatitude=49.1&minlongitude=-125.0&maxlongitude=-116.8",
+      "snapshot_date": "2026-11-12",
+      "sha256": "ba0df16f8bc10f04466f1ae83db7f01cf1ff89a9f173928116a1fa8db2d6987c"
+    },
+    {
+      "name": "Census 2023 cartographic state boundaries 1:500k (only for sites without a state label)",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_state_500k.zip",
+      "snapshot_date": "2026-11-12",
+      "sha256": "4a9b4f5cf993cd23738ac49b58fbb556f1f097fcf5e404a9dc10348dd41f7432"
+    },
+    {
+      "name": "NOAA NCN IGS-format site logs (Washington NCN sites)",
+      "url": "https://noaa-cors-pds.s3.amazonaws.com/station_log/<site>.log.txt",
+      "snapshot_date": "2026-11-12"
+    }
+  ],
+  "counts": {
+    "listed": 86,
+    "ncn": 33,
+    "nota": 73,
+    "both": 20,
+    "catalog_sites_in_state_any_era": 119
+  },
+  "stations": [
+    {
+      "id": "BREW",
+      "name": "Brewster VLBA",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 48.1315226,
+      "longitude_deg": -119.6826363,
+      "ellipsoidal_height_m": 238.605,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "CHCM",
+      "name": "Chimacum Schools",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 48.0106169,
+      "longitude_deg": -122.7758686,
+      "ellipsoidal_height_m": 20.378,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "CPXF",
+      "name": "Charles Pack Expe",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.8400843,
+      "longitude_deg": -122.2565206,
+      "ellipsoidal_height_m": 533.616,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "CPXX",
+      "name": "CPXX_PNGA_WA2001",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.8401,
+      "longitude_deg": -122.2565,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "GOBS",
+      "name": "GOBS_PNGA_WA1997",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 45.8388176,
+      "longitude_deg": -120.8146784,
+      "ellipsoidal_height_m": 621.541,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "GRMD",
+      "name": "Grand Mound",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.7954853,
+      "longitude_deg": -123.0225988,
+      "ellipsoidal_height_m": 30.737,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "HAHD",
+      "name": "HOWARD HANSON",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.2908,
+      "longitude_deg": -121.788085,
+      "ellipsoidal_height_m": 853.972,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "KTBW",
+      "name": "KTBW_PNGA_WA2001",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.5473,
+      "longitude_deg": -122.7954,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "LINH",
+      "name": "Lind Hall",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.0003343,
+      "longitude_deg": -120.5385036,
+      "ellipsoidal_height_m": 472.322,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "LKCP",
+      "name": "LKCP_PNGA_WA2001",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.9444,
+      "longitude_deg": -121.8309,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "NEAH",
+      "name": "NEAH_PNGA_WA1995",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 48.2978543,
+      "longitude_deg": -124.6249074,
+      "ellipsoidal_height_m": 460.017,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "OCEN",
+      "name": "Ocean Shores",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.9523712,
+      "longitude_deg": -124.1597145,
+      "ellipsoidal_height_m": -17.397,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "P020",
+      "name": "DRYLNDRSH_WA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.0022075,
+      "longitude_deg": -118.5657722,
+      "ellipsoidal_height_m": 480.123,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "Met Sites",
+        "NOTA Core",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P021",
+      "name": "RadioHill_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.6747,
+      "longitude_deg": -118.7303,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P397",
+      "name": "RadarRidgeWA2007",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.4216,
+      "longitude_deg": -123.7991,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P398",
+      "name": "StaffordCrWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.9258,
+      "longitude_deg": -123.9161,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P399",
+      "name": "Wynoochee_WA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.4339,
+      "longitude_deg": -123.613,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P400",
+      "name": "Quinlt014GWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.5133,
+      "longitude_deg": -123.8124,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-05"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P401",
+      "name": "Quillayut_WA2005",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.9371874,
+      "longitude_deg": -124.5570192,
+      "ellipsoidal_height_m": 36.227,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P402",
+      "name": "HohHumRch_WA2007",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.7662,
+      "longitude_deg": -124.3059,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P403",
+      "name": "FloeQuaryGWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.0623,
+      "longitude_deg": -124.1409,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P408",
+      "name": "Whakiakum_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2005,
+      "longitude_deg": -123.3766,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P413",
+      "name": "Methow_Ap_WA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.4265,
+      "longitude_deg": -120.1496,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P414",
+      "name": "RidgefieldWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 45.8349,
+      "longitude_deg": -122.6928,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P415",
+      "name": "WHGolfCrs_WA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.6559902,
+      "longitude_deg": -123.7298668,
+      "ellipsoidal_height_m": -15.402,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P416",
+      "name": "Suntop_LO_WA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.0399,
+      "longitude_deg": -121.5969,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P417",
+      "name": "Pe_Ell_HS_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.5747,
+      "longitude_deg": -123.2979,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P418",
+      "name": "Matlock___WA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.2366,
+      "longitude_deg": -123.4078,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P419",
+      "name": "Rock_Peak_WA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.4093,
+      "longitude_deg": -123.3665,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P421",
+      "name": "MossyRock_WA2004",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.5319,
+      "longitude_deg": -122.4292,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P424",
+      "name": "QuilcenehsWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.8232,
+      "longitude_deg": -122.8747,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P425",
+      "name": "Toledo_HS_WA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.4527,
+      "longitude_deg": -122.8454,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P426",
+      "name": "GordonSch_WA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.8027,
+      "longitude_deg": -122.5146,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P431",
+      "name": "Watch_Mtn_WA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.5721,
+      "longitude_deg": -121.9884,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P432",
+      "name": "PackwoodF_WA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.6228548,
+      "longitude_deg": -121.6832317,
+      "ellipsoidal_height_m": 318.877,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P434",
+      "name": "Stevens_Pass_WA_",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.7402,
+      "longitude_deg": -121.0756,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P435",
+      "name": "ShoresNW1GWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.0595,
+      "longitude_deg": -123.5033,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P436",
+      "name": "Dungeness_WA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.0453,
+      "longitude_deg": -123.1343,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P437",
+      "name": "Whidbey_S_WA2007",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.0018,
+      "longitude_deg": -122.4591,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P438",
+      "name": "NWIS_PNGA_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.4191,
+      "longitude_deg": -122.6702,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-07-15"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P439",
+      "name": "OrcasAirptWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.7082,
+      "longitude_deg": -122.9093,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P440",
+      "name": "MeridianSDWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.8562,
+      "longitude_deg": -122.4933,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P441",
+      "name": "KendallEleWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.916,
+      "longitude_deg": -122.1396,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P443",
+      "name": "La_Rush_LkWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.5096,
+      "longitude_deg": -121.2856,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P446",
+      "name": "Kelso_Air_WA2007",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1156616,
+      "longitude_deg": -122.8927893,
+      "ellipsoidal_height_m": -16.452,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P448",
+      "name": "HorsHeavenWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 45.9106,
+      "longitude_deg": -120.0052,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P449",
+      "name": "Olsen_BrosWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2598,
+      "longitude_deg": -119.631,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P450",
+      "name": "WattsBros_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 45.9533,
+      "longitude_deg": -119.5442,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P451",
+      "name": "WSUOthelo_WA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.7927856,
+      "longitude_deg": -119.0413637,
+      "ellipsoidal_height_m": 351.442,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P452",
+      "name": "Soap_Lake_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.4035,
+      "longitude_deg": -119.4873,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P453",
+      "name": "WilburLevaWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.7591,
+      "longitude_deg": -118.7455,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P454",
+      "name": "CouleeDam_WA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.9538,
+      "longitude_deg": -118.9926,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P687",
+      "name": "MSH_Tube1_WA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1095713,
+      "longitude_deg": -122.3546408,
+      "ellipsoidal_height_m": 391.088,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-10"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P688",
+      "name": "MSH_MitchpWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.0301,
+      "longitude_deg": -122.1642,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P689",
+      "name": "MSH_MorgleWA2005",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.1896,
+      "longitude_deg": -122.3606,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P690",
+      "name": "MSH_SRidgeWA2005",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1799881,
+      "longitude_deg": -122.1898711,
+      "ellipsoidal_height_m": 2078.885,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P691",
+      "name": "MSH_StdBkrWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2315,
+      "longitude_deg": -122.2269,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P692",
+      "name": "MSH_LoowitWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2245,
+      "longitude_deg": -122.1842,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P693",
+      "name": "MSH_NWDomeWA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.2103207,
+      "longitude_deg": -122.2023499,
+      "ellipsoidal_height_m": 2112.94,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P694",
+      "name": "MSH_CldWtrWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2996,
+      "longitude_deg": -122.1819,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P695",
+      "name": "MSH_NRidgeWA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1989864,
+      "longitude_deg": -122.1642153,
+      "ellipsoidal_height_m": 2015.641,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P696",
+      "name": "MSH_EaDomeWA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1968803,
+      "longitude_deg": -122.1516378,
+      "ellipsoidal_height_m": 1600.002,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P697",
+      "name": "MSH_SERdgeWA2004",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.1876,
+      "longitude_deg": -122.1766,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P698",
+      "name": "MSH_SESlpeWA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.1734648,
+      "longitude_deg": -122.1606133,
+      "ellipsoidal_height_m": 1479.371,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P700",
+      "name": "MSH_ButteCWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.1781,
+      "longitude_deg": -122.2173,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P701",
+      "name": "MSH_ApeCynWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.1946,
+      "longitude_deg": -122.1333,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P702",
+      "name": "MSH_ElkRckWA2004",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.3001605,
+      "longitude_deg": -122.3456496,
+      "ellipsoidal_height_m": 1305.695,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P703",
+      "name": "MSH_ClmBivWA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.1453,
+      "longitude_deg": -122.1962,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-02"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P705",
+      "name": "MSH_WGoat_WA2006",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.173,
+      "longitude_deg": -122.3106,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P792",
+      "name": "WindyR202GWA2008",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.2446,
+      "longitude_deg": -122.1369,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P825",
+      "name": "goldndale_wa2023",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 45.7992,
+      "longitude_deg": -120.8471,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO Analysis Complete"
+      ]
+    },
+    {
+      "id": "P827",
+      "name": "centralia_wa2025",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 46.7466,
+      "longitude_deg": -122.8391,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "P828",
+      "name": "GrapeviewWA_2025",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.289,
+      "longitude_deg": -122.9407,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "PBO",
+        "PBO Analysis Complete"
+      ]
+    },
+    {
+      "id": "PABH",
+      "name": "PABH_PNGA_WA1997",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.2127994,
+      "longitude_deg": -124.2045819,
+      "ellipsoidal_height_m": 12.987,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "PCOL",
+      "name": "PCOL_PNGA_WA2003",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 47.1721,
+      "longitude_deg": -122.5708,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "PTAA",
+      "name": "PORT ANGELES",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 48.1168288,
+      "longitude_deg": -123.4943619,
+      "ellipsoidal_height_m": 66.86,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "RKD1",
+      "name": "OROVILLE AIRPORT",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Decommissioned",
+      "latitude_deg": 48.9643504,
+      "longitude_deg": -119.4130303,
+      "ellipsoidal_height_m": 313.174,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Decommissioned; last receiver removed 2026-11-01"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "SC00",
+      "name": "SC00_PNGA_WA2001",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 46.9509236,
+      "longitude_deg": -120.7246117,
+      "ellipsoidal_height_m": 1178.399,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "SC02",
+      "name": "SC02_PNGA_WA2001",
+      "networks": [
+        "NOTA"
+      ],
+      "ncn_status": null,
+      "latitude_deg": 48.5462,
+      "longitude_deg": -123.0076,
+      "ellipsoidal_height_m": null,
+      "coordinate_source": "EarthScope GAGE site metadata (4-decimal lat/lon; frame unstated)",
+      "activity_evidence": [
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Met Sites",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "SEAT",
+      "name": "SEAT_PNGA_WA1995",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.653976,
+      "longitude_deg": -122.3094777,
+      "ellipsoidal_height_m": 44.308,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "SEDR",
+      "name": "SEDR_PNGA_WA1997",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 48.5215568,
+      "longitude_deg": -122.2238497,
+      "ellipsoidal_height_m": 29.914,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "SMAI",
+      "name": "West Seattle",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.523571,
+      "longitude_deg": -122.3450598,
+      "ellipsoidal_height_m": 113.452,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "SSHO",
+      "name": "Roosevelt",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.6822988,
+      "longitude_deg": -122.3151666,
+      "ellipsoidal_height_m": 74.097,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "TWHL",
+      "name": "TWHL_PNGA_WA2001",
+      "networks": [
+        "NCN",
+        "NOTA"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.0159046,
+      "longitude_deg": -122.922877,
+      "ellipsoidal_height_m": 107.294,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational",
+        "EarthScope NOTA Core session stop 2026-11-11"
+      ],
+      "nota_class": "NOTA Core",
+      "earthscope_networks": [
+        "Education and Outreach",
+        "NOTA Core",
+        "NOTA Core GPS+GLO",
+        "NOTA Core multi-GNSS",
+        "Nucleus",
+        "Nucleus-PANGA",
+        "PBO Analysis Complete",
+        "PBO Core Network"
+      ]
+    },
+    {
+      "id": "WASK",
+      "name": "Spokane Wa",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.665722,
+      "longitude_deg": -117.4205787,
+      "ellipsoidal_height_m": 573.004,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    },
+    {
+      "id": "ZSE1",
+      "name": "Seattle WAAS 1",
+      "networks": [
+        "NCN"
+      ],
+      "ncn_status": "Operational",
+      "latitude_deg": 47.2869928,
+      "longitude_deg": -122.1883736,
+      "ellipsoidal_height_m": 81.643,
+      "coordinate_source": "NCN ITRF2020 epoch 2020.0 ARP (GRS80)",
+      "activity_evidence": [
+        "NCN status Operational"
+      ],
+      "nota_class": null,
+      "earthscope_networks": []
+    }
+  ]
+}

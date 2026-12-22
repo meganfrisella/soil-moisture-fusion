@@ -51,6 +51,9 @@
     .snow-symbol { display:block; color:#3185a4; font-size:19px; text-shadow:0 0 2px white; }
     .stream-symbol { display:block; color:#186ca4; font-size:19px; text-shadow:0 0 2px white; }
     .legend-note { color:#5d756c; font-size:11px; margin-top:16px; }
+    .gnss-symbol { display:block; width:14px; height:14px; margin:5px; background:#5a3e8e; border:2px solid white; box-shadow:0 1px 4px #25443888; }
+    .gnss-symbol.screen-fail { background:#fff; border:3px solid #5a3e8e; }
+    .legend-filter { display:flex; align-items:center; gap:7px; margin:-4px 0 12px 33px; font-size:11px; color:#41574f; cursor:pointer; }
   </style>
 </head>
 <body>
@@ -87,8 +90,14 @@
       soil: {label:'Soil moisture', symbol:'●', color:'#147e78', className:'soil-symbol'},
       snow: {label:'SNOTEL · snow only', symbol:'◆', color:'#3185a4', className:'snow-symbol'},
       streamflow: {label:'USGS · stream gauges', symbol:'▼', color:'#186ca4', className:'stream-symbol'},
-      groundwater: {label:'USGS · groundwater wells', symbol:'●', color:'#826946', className:'well-symbol'}
+      groundwater: {label:'USGS · groundwater wells', symbol:'●', color:'#826946', className:'well-symbol'},
+      gnss: {label:'GNSS · NCN / NOTA', symbol:'■', color:'#5a3e8e', className:'gnss-symbol'}
     };
+    // GNSS-IR screening: filled square passes, open square failed or was not screened.
+    const gnssStations = data.stations.filter(s => s.kind === 'gnss');
+    const gnssPassing = gnssStations.filter(s => s.gnss_ir_screening === 'pass').length;
+    const gnssScreened = Boolean(data.gnss_source?.screening);
+    const gnssDays = data.gnss_source?.sampled_days_utc || [];
     const accentSoilIds = new Set(data.accent_soil_ids || []);
     let cardKey = '';
     let cardPinned = false;
@@ -171,12 +180,14 @@
         domain.label || 'GAIA domain', 'data-boundary="domain" tabindex="0" role="button"') +
       Object.entries(kinds).filter(([key])=>data.stations.some(s=>s.kind===key)).map(([key,k])=>legendRow(
         `<span style="color:${k.color};font-size:17px">${k.symbol}</span>`, k.label,
-        `data-kind="${key}" tabindex="0" role="button"`)).join('') +
+        `data-kind="${key}" tabindex="0" role="button"`) + (key === 'gnss' && gnssScreened ?
+        `<label class="legend-filter"><input type="checkbox" id="gnss-pass-only">Only sites passing GNSS-IR screening (${gnssPassing} of ${gnssStations.length})</label>` : '')).join('') +
       (accentSoilIds.size ? legendRow('<span style="color:#df721f;font-size:17px">●</span>',
         'Selected soil moisture', 'data-soil-accent tabindex="0" role="button"') : '') +
       trackNumbers.map(track => legendRow(`<span class="swatch track-swatch" style="border-color:${trackColor({track})}"></span>`,
         `NISAR ${String(track).padStart(3,'0')}`, `data-track="${track}" tabindex="0" role="button" aria-label="NISAR track ${String(track).padStart(3,'0')} metadata"`)).join('') +
       (tracks.length ? `<p class="legend-note">NISAR track convex hulls · WGS84.<br>Enclose footprints overlapping the map region across frames; hulls fill gaps and do not imply valid retrievals.<br>Acquisitions: ${escapeHtml(acquisitionDates[0])} — ${escapeHtml(acquisitionDates.at(-1))} UTC</p>` : '') +
+      (gnssScreened ? `<p class="legend-note">GNSS ■ passed / □ failed GNSS-IR screening: L2C signal, choke-ring antenna, 1–3 m reflector height and sampling interval on ${gnssDays.length} UTC days, ${escapeHtml(gnssDays[0])} — ${escapeHtml(gnssDays.at(-1))}. Ground surface, vegetation and frozen ground are not screened.</p>` : '') +
       `<p class="legend-note">Source stations; use in a model run is not confirmed. Includes historical/inactive sites; activity notes follow source catalogs.<br><br>Catalogs: ${escapeHtml(data.retrieved_at.slice(0,10))} UTC</p>`;
     if (!window.L) {
       status.hidden=false;
@@ -272,14 +283,16 @@
       map.fitBounds(domainLayer.getBounds(),{padding:[28,28]});
       const stationGroups = new Map(Object.keys(kinds).map(kind => [kind, []]));
       function highlightMarker(marker, active) {
+        if (marker.getElement().style.display === 'none') active = false;
         marker.getElement().classList.toggle('active', active);
         marker.setZIndexOffset(active ? 1000 : 0);
       }
       // Small well symbols are drawn first; other sensors remain reachable on top.
       [...data.stations].sort((a,b)=>(a.kind==='groundwater'?0:1)-(b.kind==='groundwater'?0:1)).forEach(station=>{
         const k=kinds[station.kind], size=station.kind==='groundwater'?16:24;
-        const symbol=['soil','groundwater'].includes(station.kind)?'':k.symbol;
-        const className=k.className + (station.kind==='soil' && accentSoilIds.has(station.id) ? ' accent' : '');
+        const symbol=['soil','groundwater','gnss'].includes(station.kind)?'':k.symbol;
+        const className=k.className + (station.kind==='soil' && accentSoilIds.has(station.id) ? ' accent' : '')
+          + (station.kind==='gnss' && station.gnss_ir_screening!=='pass' ? ' screen-fail' : '');
         const marker=L.marker([station.latitude,station.longitude],{icon:L.divIcon({className:'marker',
           html:`<span class="${className}">${symbol}</span>`,iconSize:[size,size],iconAnchor:[size/2,size/2]}),
           alt:station.id,keyboard:true}).addTo(map);
@@ -289,7 +302,7 @@
         if (activity.as_of_utc) activityRows.push(['Status checked (UTC)', activity.as_of_utc.slice(0,10)]);
         const activityNote = activity.status === 'inactive' ? '<p><strong>Inactive sensor in the source catalog.</strong> Historical observations may be available.</p>' :
           (station.inactive_sensors || []).map(name => `<p><strong>Inactive ${escapeHtml(name.toLowerCase())} sensor.</strong> Historical observations may be available.</p>`).join('');
-        const feature = {key:station.id, marker,
+        const feature = {key:station.id, marker, screening:station.gnss_ir_screening,
           html:`<div class="eyebrow">${escapeHtml(k.label)}</div><h2>${escapeHtml(station.id)}</h2><p>${escapeHtml(station.name)}</p>${activityNote}${rows([['Coordinates',coords(station.latitude,station.longitude)],...activityRows,...station.rows])}<nav>${station.links.map(link).join('')}</nav>`};
         stationGroups.get(station.kind).push(feature);
         const activate=event=>{
@@ -309,6 +322,16 @@
           features.forEach(feature => highlightMarker(feature.marker, active));
           row.classList.toggle('active', active);
         }, features);
+      });
+      const gnssFilter = document.getElementById('gnss-pass-only');
+      if (gnssFilter) gnssFilter.addEventListener('change', () => {
+        // Hide rather than remove so marker listeners and keyboard focus order survive toggling.
+        stationGroups.get('gnss').filter(f => f.screening !== 'pass').forEach(f => {
+          const element = f.marker.getElement();
+          element.style.display = gnssFilter.checked ? 'none' : '';
+          element.tabIndex = gnssFilter.checked ? -1 : 0;
+          if (gnssFilter.checked) hideHoverCard(f.key);
+        });
       });
       const accentRow = document.querySelector('#legend [data-soil-accent]');
       if (accentRow) {

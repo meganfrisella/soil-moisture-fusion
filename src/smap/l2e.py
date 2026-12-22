@@ -2,13 +2,14 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import hashlib
 from pathlib import Path
 import re
 from urllib.parse import urlparse
 
 import h5py
 import numpy as np
+
+from ingest.downloads import md5_file
 
 SHORT_NAME = "SPL2SMP_E"
 VERSION = "006"
@@ -85,15 +86,6 @@ def parse_granule(item):
 def recommended(moisture, quality_flag):
     """Finite moisture whose retrieval_qual_flag bit 0 (not recommended) is clear."""
     return np.isfinite(moisture) & (quality_flag >= 0) & ((quality_flag & 1) == 0)
-
-
-def md5_file(path):
-    """Stream an MD5 digest in bounded chunks."""
-    digest = hashlib.md5()
-    with Path(path).open("rb") as source:
-        while chunk := source.read(CHUNK_BYTES):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def verify_file(path, md5, size_bytes):
