@@ -1,0 +1,4 @@
+[submodule "external/gaia-cli"]
+	path = external/gaia-cli
+	url = git@github.com:gaia-hazlab/gaia-cli.git
+	branch = main
